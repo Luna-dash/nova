@@ -1,0 +1,692 @@
+/* Scoped stylesheet for NOVA remote workload inside NovaLink Shell.
+ * Strictly nested under .nl-workload-mount[data-workload-id="nova"] so it NEVER pollutes Shell chrome. */
+
+.nl-workload-mount[data-workload-id="nova"] {
+  --nv-bg: #faf5ee;
+  --nv-panel: #ffffff;
+  --nv-well: #f3ece2;
+  --nv-ink: #1e222b;
+  --nv-ink-soft: #5b606b;
+  --nv-ink-faint: #848996;
+  --nv-hairline: rgba(30, 34, 43, 0.12);
+  --nv-accent: #d14012;
+  --nv-accent-soft: rgba(209, 64, 18, 0.12);
+  --nv-on-accent: #ffffff;
+  --nv-danger: #c62828;
+  --nv-ok: #1b7f4d;
+  --nv-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  color: var(--nv-ink);
+  background: var(--nv-bg);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.nl-workload-mount[data-workload-id="nova"] [data-nova-remote-root][data-theme="dark"] {
+  --nv-bg: #141312;
+  --nv-panel: #1d1b19;
+  --nv-well: #262320;
+  --nv-ink: #f2ece4;
+  --nv-ink-soft: #b8b0a5;
+  --nv-ink-faint: #877f75;
+  --nv-hairline: rgba(242, 236, 228, 0.14);
+  --nv-accent: #f06536;
+  --nv-accent-soft: rgba(240, 101, 54, 0.18);
+  --nv-on-accent: #ffffff;
+  --nv-danger: #ef6b6b;
+  --nv-ok: #3cc17b;
+}
+
+.nl-workload-mount[data-workload-id="nova"] *,
+.nl-workload-mount[data-workload-id="nova"] *::before,
+.nl-workload-mount[data-workload-id="nova"] *::after {
+  box-sizing: border-box;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-shell {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--nv-bg);
+  color: var(--nv-ink);
+  overflow: hidden;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-sidebar {
+  width: 276px;
+  flex: 0 0 276px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  min-height: 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-sidebar-head {
+  padding: 12px;
+  border-bottom: 1px solid var(--nv-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-icon-btn {
+  border: 1px solid var(--nv-hairline);
+  border-radius: 6px;
+  background: var(--nv-well);
+  color: var(--nv-ink-soft);
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-filter-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-chip-btn {
+  flex: 1;
+  border: 1px solid var(--nv-hairline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nv-ink-soft);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-chip-btn.is-active {
+  background: var(--nv-accent-soft);
+  border-color: var(--nv-accent);
+  color: var(--nv-ink);
+  font-weight: 500;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nv-ink);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-item:hover {
+  background: var(--nv-well);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-item.is-active {
+  background: var(--nv-accent-soft);
+  border-color: var(--nv-accent);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-star-btn {
+  border: 0;
+  background: transparent;
+  color: var(--nv-ink-faint);
+  cursor: pointer;
+  padding: 4px 6px;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-star-btn.is-starred {
+  color: var(--nv-accent);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-title {
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-session-meta {
+  font-size: 11px;
+  color: var(--nv-ink-faint);
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nv-bg);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-header-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-rename-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  max-width: 420px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-rename-form .nv-input {
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-timeline {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-msg {
+  max-width: 820px;
+  border-radius: var(--nv-radius);
+  padding: 10px 14px;
+  border: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  word-break: break-word;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-msg.is-user {
+  align-self: flex-end;
+  background: var(--nv-well);
+  white-space: pre-wrap;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-msg-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nv-ink-faint);
+  margin-bottom: 4px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-p {
+  margin: 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h1,
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h2,
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h3,
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h4 {
+  margin: 4px 0 0;
+  line-height: 1.35;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h1 { font-size: 1.2em; }
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h2 { font-size: 1.1em; }
+.nl-workload-mount[data-workload-id="nova"] .nv-md-h3 { font-size: 1.03em; }
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--nv-well);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-pre-wrap {
+  border: 1px solid var(--nv-hairline);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--nv-well);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-pre-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--nv-ink-faint);
+  border-bottom: 1px solid var(--nv-hairline);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-copy {
+  border: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  color: var(--nv-ink-soft);
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-quote {
+  margin: 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--nv-accent);
+  color: var(--nv-ink-soft);
+  background: var(--nv-well);
+  border-radius: 0 6px 6px 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-quote p {
+  margin: 2px 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-link {
+  color: var(--nv-accent);
+  text-decoration: underline;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-hr {
+  border: 0;
+  border-top: 1px solid var(--nv-hairline);
+  margin: 4px 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-table-wrap {
+  overflow-x: auto;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-table {
+  border-collapse: collapse;
+  font-size: 12.5px;
+  width: 100%;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-table th,
+.nl-workload-mount[data-workload-id="nova"] .nv-md-table td {
+  border: 1px solid var(--nv-hairline);
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-md-table th {
+  background: var(--nv-well);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tools {
+  margin-top: 8px;
+  border-top: 1px solid var(--nv-hairline);
+  padding-top: 6px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tools-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--nv-ink-soft);
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tools-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--nv-well);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tool-name {
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tool-detail {
+  color: var(--nv-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tool-state {
+  font-size: 11px;
+  color: var(--nv-ink-faint);
+  flex-shrink: 0;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-tool-row.is-failed .nv-tool-state {
+  color: var(--nv-danger);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps,
+.nl-workload-mount[data-workload-id="nova"] .nv-artifacts {
+  max-width: 820px;
+  border-radius: var(--nv-radius);
+  border: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  padding: 10px 12px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nv-ink-soft);
+  margin-bottom: 6px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps-list li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps-list li.is-done {
+  color: var(--nv-ink-soft);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps-list li.is-in_progress {
+  color: var(--nv-accent);
+  font-weight: 500;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-steps-list li.is-failed {
+  color: var(--nv-danger);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-thinking {
+  margin: 4px 0 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--nv-hairline);
+  background: var(--nv-well);
+  font-size: 12px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-thinking summary {
+  cursor: pointer;
+  color: var(--nv-ink-soft);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-thinking pre {
+  margin: 6px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-card {
+  max-width: 820px;
+  border-radius: var(--nv-radius);
+  border: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-card.is-warn {
+  border-color: var(--nv-accent);
+  background: var(--nv-accent-soft);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-composer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--nv-hairline);
+  background: var(--nv-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-input,
+.nl-workload-mount[data-workload-id="nova"] .nv-select,
+.nl-workload-mount[data-workload-id="nova"] .nv-textarea {
+  border: 1px solid var(--nv-hairline);
+  border-radius: 8px;
+  background: var(--nv-bg);
+  color: var(--nv-ink);
+  font: inherit;
+  padding: 6px 10px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-textarea {
+  width: 100%;
+  min-height: 54px;
+  max-height: 180px;
+  resize: vertical;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-btn {
+  border: 1px solid var(--nv-hairline);
+  border-radius: 8px;
+  background: var(--nv-well);
+  color: var(--nv-ink);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-btn.is-primary {
+  background: var(--nv-accent);
+  border-color: var(--nv-accent);
+  color: var(--nv-on-accent);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-btn.is-danger {
+  border-color: var(--nv-danger);
+  color: var(--nv-danger);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--nv-well);
+  color: var(--nv-ink-soft);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-badge.is-accent {
+  background: var(--nv-accent-soft);
+  color: var(--nv-accent);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-badge.is-danger {
+  color: var(--nv-danger);
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-chip-x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-error {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--nv-danger);
+  color: var(--nv-danger);
+  background: rgba(198, 40, 40, 0.08);
+  font-size: 12.5px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 40;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-modal {
+  width: min(760px, 100%);
+  max-height: 85%;
+  background: var(--nv-panel);
+  border: 1px solid var(--nv-hairline);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-modal-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--nv-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-modal-body {
+  padding: 14px;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+.nl-workload-mount[data-workload-id="nova"] .nv-mobile-only {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .nl-workload-mount[data-workload-id="nova"] .nv-mobile-only {
+    display: inline-flex;
+  }
+  .nl-workload-mount[data-workload-id="nova"] .nv-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    transform: translateX(-100%);
+    transition: transform 0.18s ease;
+  }
+  .nl-workload-mount[data-workload-id="nova"] .nv-sidebar.is-open {
+    transform: translateX(0);
+  }
+}

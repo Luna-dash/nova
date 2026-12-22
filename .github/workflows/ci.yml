@@ -1,0 +1,97 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    # NOVA targets Windows (PowerShell tools, process-tree cleanup, path semantics).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        # The full suite also exercises optional model, browser, novalink, document and GUI integrations.
+        shell: pwsh
+        run: |
+          python -m pip install -e ".[dev,oai,native,web,docs,gui]"
+          python -m pip install setuptools wheel "aiohttp>=3.12,<4"
+          $nlDir = Join-Path $env:RUNNER_TEMP "NovaLink"
+          git clone --depth 1 https://github.com/Luna-dash/NovaLink.git $nlDir
+          python -m pip install --no-build-isolation --no-deps `
+            "$nlDir/packages/novalink-protocol" `
+            "$nlDir/packages/novalink-agent" `
+            "$nlDir/packages/novalink-server"
+      - name: Lint (ruff, correctness rules only)
+        run: python -m ruff check
+      - name: Verify Bridge v2 generated TypeScript contract
+        run: python -m nova.bridge.codegen --check
+      - name: Test
+        env:
+          PYTHONUTF8: "1"
+        run: python -m pytest -q -p no:cacheprovider
+
+  symlink-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e .
+      - name: Real symlink security boundaries (no skips)
+        env:
+          NOVA_REQUIRE_SYMLINKS: "1"
+          PYTHONPATH: src:tests
+        run: >-
+          python -m unittest -v
+          test_deliverables.DeliverableTests.test_link_to_external_file_denied
+          test_memory.MemoryTests.test_link_roots_and_linked_index_rejected
+          test_task_access.TaskAccessTests.test_link_replacement_rejected_on_resume
+
+  desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Test
+        run: pnpm test
+      - name: Typecheck and build
+        run: pnpm build
+      - name: Build NovaLink remote workload bundle
+        run: pnpm build:workload
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Native Rust tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+  wheel:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        run: python -m pip wheel --no-deps --wheel-dir "${{ runner.temp }}/nova-wheel" .
+      - name: Check installed wheel outside checkout
+        run: |
+          $wheels = @(Get-ChildItem "${{ runner.temp }}/nova-wheel/*.whl")
+          if ($wheels.Count -ne 1) { throw "Expected exactly one NOVA wheel" }
+          python tools/check_wheel.py $wheels[0].FullName --work-dir "${{ runner.temp }}/nova-wheel-check"

@@ -1,0 +1,224 @@
+/* ---- /new hero layout ----
+ * Page-owned geometry for the new-session surface. The shared hero rules (the
+ * stack, the glow, the seat mask) live in index.css and belong to the shell;
+ * this file only adjusts what the /new band itself introduces, so the two
+ * never fight over the same declarations. Scoped by the band's own marker:
+ * /s/:id heroes keep the shell's centred stack.
+ */
+
+/* One stack, optically centred. With nothing below the starters, the stack
+ * (brand, target row, composer, starters) is the whole composition, so it
+ * centres in the sheet and a foot under the seat lifts it a little above true
+ * centre, which is where the eye expects the page's one object. The foot
+ * grows with the sheet (a tall window lifts more) and stays small on phones,
+ * where the keyboard owns the lower half anyway. Short windows scroll the
+ * middle region (the shell's hero rule). */
+.conversation-shell[data-phase='hero'][data-has-hero-starters] .conversation-seat {
+  padding-bottom: clamp(32px, 12vh, 128px);
+}
+
+/* Hero workspace chip: transparent at rest; fill only on hover / open. It
+ * leads the target row, left-aligned with the composer card. */
+.hero-workspace-chip[aria-expanded='true'] {
+  border-color: var(--color-hairline-strong);
+}
+
+/* The per-draft switches share the chip's row: drop their stacked-layout top
+ * margin and match the chip's 32px line on fine pointers, so the row reads as
+ * one baseline. Coarse pointers keep their 44px targets. */
+[data-hero-target] > div {
+  margin-top: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+/* A switch's hint (why it is unavailable, what turning it on means) follows
+ * its label on the same line instead of hanging under it, so the row keeps
+ * one baseline; narrow widths wrap it after the label. The gap and the
+ * hint's quieter ink separate it from the label; a separator glyph would be
+ * left stranded at the start of the line once the hint wraps. */
+[data-hero-target] > div > p {
+  padding-left: 0;
+}
+@media (pointer: fine) {
+  [data-hero-target] > div > label {
+    min-height: 2rem;
+  }
+}
+
+/* Starters hang off the composer card (8px under it), so on /new they take
+ * the slot the composer's key-hint row and bottom padding normally hold
+ * (hidden whether or not the hint is showing, so typing never shifts the
+ * band). The hint is a focus-only teaching line; the docked composer on
+ * /s/:id still shows it. */
+.conversation-shell[data-phase='hero'][data-has-hero-starters] [data-composer-variant] {
+  padding-bottom: 0;
+}
+.conversation-shell[data-phase='hero'][data-has-hero-starters] [data-composer-card] + div {
+  display: none;
+}
+
+/* ---- the /new signature: the dot that answers ----
+ * The wordmark is the page's lead, and its accent dot is the one living
+ * thing on it. On arrival it drops into place once, with the settle's small
+ * overshoot; afterwards it gives one short nod each time you start typing
+ * again (Wordmark `echo`, throttled in NewSessionPage), as if listening. The
+ * nod lives on a wrapper so it composes with the dot's own state motion
+ * (breath / beckon / settle) instead of replacing it. Transform only; stops
+ * entirely under reduced motion. */
+@keyframes kiki-echo-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kiki-echo-nod-a {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3px) scale(1.12);
+  }
+}
+/* Same curve under a second name, so consecutive nods restart. */
+@keyframes kiki-echo-nod-b {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-3px) scale(1.12);
+  }
+}
+.kiki-wordmark-echo {
+  transform-origin: 50% 100%;
+}
+.kiki-wordmark-echo[data-echo='arrive'] {
+  animation: kiki-echo-arrive var(--kiki-motion-settle) var(--kiki-ease-out) 120ms both;
+}
+.kiki-wordmark-echo[data-echo='a'] {
+  animation: kiki-echo-nod-a var(--kiki-motion-slow) var(--kiki-ease-pop);
+}
+.kiki-wordmark-echo[data-echo='b'] {
+  animation: kiki-echo-nod-b var(--kiki-motion-slow) var(--kiki-ease-pop);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-kiki-motion='full']) .kiki-wordmark-echo {
+    animation: none !important;
+  }
+}
+:root[data-kiki-motion='reduce'] .kiki-wordmark-echo {
+  animation: none !important;
+}
+
+/* ---- the first-send hand-off (lib/newSessionHandoff.ts) ----
+ * /new → /s/:id is one continuous move, not a page swap. Under a View
+ * Transition three parts travel on their own: the composer card glides from
+ * the hero seat down to the dock, the sent text lifts out of the input and
+ * lands as the first user bubble, and the hero chrome (wordmark, claim,
+ * target row) fades away. Everything else cross-fades as the root. The
+ * durations sit on the motion tokens (base 240ms, slow 420ms), so the whole
+ * move is over in under half a second and reduced motion collapses it; the
+ * script skips the transition outright in that case. Names are scoped to the
+ * hand-off so no other navigation ever animates. */
+:root[data-kiki-handoff='morph'] .conversation-shell[data-phase='hero'] [data-hero-chrome] {
+  view-transition-name: kiki-hero-chrome;
+}
+:root[data-kiki-handoff='morph'] .conversation-seat [data-composer-card] {
+  view-transition-name: kiki-composer;
+}
+:root[data-kiki-handoff='morph'] [data-kiki-handoff-source],
+:root[data-kiki-handoff='morph'] [data-kiki-handoff-target],
+:root[data-kiki-handoff='morph'] .kiki-handoff-ghost {
+  view-transition-name: kiki-first-message;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--kiki-motion-base);
+  animation-timing-function: var(--kiki-ease-out);
+}
+::view-transition-group(kiki-composer),
+::view-transition-group(kiki-first-message) {
+  animation-duration: var(--kiki-motion-slow);
+  animation-timing-function: var(--kiki-ease-out);
+}
+/* The card keeps its own pixels while it moves: no cross-fade between the
+ * hero and docked snapshots (they are the same card), only the glide. */
+::view-transition-old(kiki-composer) {
+  display: none;
+}
+::view-transition-new(kiki-composer) {
+  animation: none;
+  height: 100%;
+}
+/* The message changes shape in flight (input text → bubble): the input line
+ * lets go early, the bubble arrives a beat later so it reads as landing. */
+::view-transition-old(kiki-first-message) {
+  /* The input line keeps its own type size in flight instead of being
+   * stretched to the bubble's box. */
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+  animation: kiki-handoff-out var(--kiki-motion-quick) var(--kiki-ease-out) both;
+}
+::view-transition-new(kiki-first-message) {
+  animation: kiki-handoff-in var(--kiki-motion-base) var(--kiki-ease-out) var(--kiki-motion-instant) both;
+}
+::view-transition-old(kiki-hero-chrome) {
+  animation: kiki-handoff-lift var(--kiki-motion-base) var(--kiki-ease-out) both;
+}
+@keyframes kiki-handoff-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes kiki-handoff-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kiki-handoff-lift {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--kiki-motion-distance) * -2));
+  }
+}
+
+/* Fallback (no View Transitions): the session view fades in on its own. */
+:root[data-kiki-handoff='fade'] .conversation-shell {
+  animation: kiki-rise var(--kiki-motion-base) var(--kiki-ease-out) both;
+}
+
+/* The landing spot's stand-in: the user bubble's shape and tokens, fixed
+ * where the first row renders, held until the real row is on screen. */
+.kiki-handoff-ghost {
+  position: fixed;
+  z-index: 8;
+  box-sizing: border-box;
+  overflow: hidden;
+  max-height: 15rem;
+  border-radius: 14px 14px 6px 14px;
+  background: var(--color-bubble-user);
+  padding: 0.625rem 1rem;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transition: opacity var(--kiki-motion-quick) var(--kiki-ease-out);
+}
+.kiki-handoff-ghost[data-retiring] {
+  opacity: 0;
+}

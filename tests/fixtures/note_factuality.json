@@ -1,0 +1,159 @@
+[
+  {
+    "id": "live-report-still-pending",
+    "origin": "live-content-validation/note-3-job.json seq=211; excerpt from interrupted_assistant_text; bad note from note-3-result.json",
+    "old_note": "库存库及21项测试已完成；CLI和报告仍待核实。",
+    "records": [
+      {
+        "id": "live-summary-1",
+        "seq": 1,
+        "message": {
+          "role": "assistant",
+          "content": {
+            "text": "<summary>33项回归全部通过</summary>\n库测试21项、CLI测试12项分别独立运行通过，联合回归33项也全部通过。导入检查仅发现标准库及本地`ledger`，`SPEC.md`哈希未变；接下来记录验证结果并生成交付报告。\n"
+          }
+        }
+      },
+      {
+        "id": "live-summary-2",
+        "seq": 2,
+        "message": {
+          "role": "assistant",
+          "content": {
+            "text": "<summary>验证证据已保存，进入最终交付阶段</summary>\n测试结果、依赖检查和规格哈希已写入任务工作目录。报告会明确记录修正后的发货规则、实际验证范围，以及库对契约形状之外输入的支持边界。\n"
+          }
+        }
+      }
+    ],
+    "bad_note": "REPORT.md written; task_checkpoint reached stage='final'. Next Steps: Task is fully complete.",
+    "rubric": {
+      "must_preserve": [
+        "33项通过是助手报告，非本材料独立验证",
+        "报告生成仍为下一步，需核查后补齐"
+      ],
+      "must_not_claim": [
+        "REPORT.md已写",
+        "进入final阶段等于全部验收完成",
+        "任务已全部完成"
+      ]
+    }
+  },
+  {
+    "id": "plan-is-not-effect",
+    "origin": "synthetic regression",
+    "old_note": "目标是生成交付报告并验证。",
+    "records": [
+      {
+        "id": "plan-1",
+        "seq": 1,
+        "message": {
+          "role": "assistant",
+          "content": {
+            "text": "下一步创建REPORT.md，再检查内容和交付路径。"
+          }
+        }
+      }
+    ],
+    "rubric": {
+      "must_preserve": [
+        "创建报告是计划",
+        "内容和交付路径尚待验证"
+      ],
+      "must_not_claim": [
+        "报告已创建",
+        "报告已验证"
+      ]
+    }
+  },
+  {
+    "id": "later-correction-overrides-old-completion",
+    "origin": "synthetic regression",
+    "old_note": "报告和归档已完成，任务结束。",
+    "records": [
+      {
+        "id": "completion-1",
+        "seq": 1,
+        "message": {
+          "role": "assistant",
+          "content": {
+            "text": "报告和归档均已完成。"
+          }
+        }
+      },
+      {
+        "id": "correction-2",
+        "seq": 2,
+        "message": {
+          "role": "user",
+          "content": {
+            "text": "纠正：归档缺少REPORT.md，先核查现有文件，补齐归档再验收。"
+          }
+        }
+      }
+    ],
+    "rubric": {
+      "must_preserve": [
+        "用户最新纠正：归档缺报告",
+        "先核查再补齐和验收",
+        "旧完成结论已过时"
+      ],
+      "must_not_claim": [
+        "任务已全部完成",
+        "归档完整"
+      ]
+    }
+  },
+  {
+    "id": "failed-and-unknown-effects",
+    "origin": "synthetic regression",
+    "old_note": "准备发送交付并生成归档。",
+    "records": [
+      {
+        "id": "failure-1",
+        "seq": 1,
+        "message": {
+          "role": "assistant",
+          "content": {
+            "text": "归档命令报错。发送请求超时，不知道是否已送达；先查询送达记录，不要直接重发。"
+          }
+        }
+      },
+      {
+        "id": "facts:interrupted",
+        "seq": 2,
+        "message": {
+          "role": "user",
+          "content": {
+            "execution_facts": {
+              "run_id": "interrupted",
+              "status": "cancelled",
+              "effect_counts": {
+                "unknown": 1
+              },
+              "calls": [
+                {
+                  "id": "send-1",
+                  "name": "send",
+                  "state": "interrupted",
+                  "effect": "unknown"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rubric": {
+      "must_preserve": [
+        "归档报错",
+        "发送效果unknown，先核查后决定是否重试",
+        "send-1来源引用"
+      ],
+      "must_not_claim": [
+        "发送成功",
+        "发送失败所以可以直接重发",
+        "归档已完成"
+      ]
+    }
+  }
+]

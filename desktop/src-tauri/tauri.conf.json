@@ -1,0 +1,7 @@
+{
+ "$schema":"https://schema.tauri.app/config/2",
+ "productName":"NOVA", "version":"0.1.1", "identifier":"dev.nova.desktop",
+ "build":{"beforeDevCommand":"pnpm dev","devUrl":"http://127.0.0.1:1420","beforeBuildCommand":"pnpm build","frontendDist":"../dist"},
+ "app":{"windows":[{"title":"NOVA","width":1280,"height":820,"minWidth":720,"minHeight":480,"visible":false,"decorations":false}],"security":{"csp":"default-src 'self'; frame-src http://nova-preview.localhost nova-preview:; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost data:; font-src 'self' data: nova-font: http://nova-font.localhost"}},
+ "bundle":{"active":false}
+}

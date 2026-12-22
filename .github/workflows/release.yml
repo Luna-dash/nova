@@ -1,0 +1,159 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.1; defaults to ref name)"
+        required: false
+        type: string
+      prerelease:
+        description: "Mark release as prerelease"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release tag
+        id: meta
+        env:
+          REQUEST_TAG: ${{ inputs.tag }}
+        shell: pwsh
+        run: |
+          $tag = $env:REQUEST_TAG
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            $tag = $env:GITHUB_REF_NAME
+          }
+          if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $tag -cne $env:GITHUB_REF_NAME -or $env:GITHUB_REF_TYPE -ne 'tag') { throw 'Run from the matching release tag' }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "prerelease=${{ inputs.prerelease == true }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "desktop/src-tauri -> target"
+
+      - name: Install Python dev dependencies and run fast gates
+        run: |
+          python -m pip install -e ".[dev,oai,native,web,docs,gui]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m ruff check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m nova.bridge.codegen --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q tests/test_portable_updates.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install desktop dependencies, test, and build web assets
+        working-directory: desktop
+        run: |
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm build:workload
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --manifest-path src-tauri/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build and verify NOVA Python wheel
+        shell: pwsh
+        run: |
+          $wheelDir = Join-Path $env:RUNNER_TEMP "nova-release-wheel"
+          New-Item -ItemType Directory -Force -Path $wheelDir | Out-Null
+          python -m pip wheel --no-deps --wheel-dir $wheelDir .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem "$wheelDir/*.whl")
+          if ($wheels.Count -ne 1) { throw "Expected exactly one NOVA wheel" }
+          python tools/check_wheel.py $wheels[0].FullName --work-dir (Join-Path $env:RUNNER_TEMP "nova-wheel-check")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Windows desktop portable binary
+        working-directory: desktop
+        run: pnpm tauri build --no-bundle
+
+      - name: Package release assets and SHA256SUMS
+        env:
+          NOVA_RELEASE_SIGNING_KEY: ${{ secrets.NOVA_RELEASE_SIGNING_KEY }}
+        shell: pwsh
+        run: |
+          $wheelDir = Join-Path $env:RUNNER_TEMP "nova-release-wheel"
+          python tools/publish_atomgit_release.py `
+            --tag "${{ steps.meta.outputs.tag }}" `
+            --package-only `
+            --wheel-dir $wheelDir `
+            --desktop-exe "desktop/src-tauri/target/release/nova-desktop.exe" `
+            --out-dir "dist/release"
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $files = @(Get-ChildItem "dist/release" -File | ForEach-Object { $_.FullName })
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            throw 'Release exists; never replace a published version'
+          } else {
+            $pre = if ("${{ steps.meta.outputs.prerelease }}" -eq "true") { @("--prerelease") } else { @() }
+            gh release create $tag @files --verify-tag --title "NOVA $tag" --generate-notes @pre
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Sync tag and publish AtomGit Release
+        shell: pwsh
+        env:
+          ATOMGIT_TOKEN: ${{ secrets.ATOMGIT_TOKEN }}
+          ATOMGIT_OWNER: lunadash
+          ATOMGIT_REPO: nova
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($env:ATOMGIT_TOKEN)) {
+            Write-Host 'Skipping AtomGit sync: token not configured'
+            exit 0
+          }
+          git rev-parse -q --verify "refs/tags/$tag" *> $null
+          if ($LASTEXITCODE -ne 0) {
+            git tag $tag
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$($env:ATOMGIT_OWNER):$($env:ATOMGIT_TOKEN)"))
+          git -c "http.extraHeader=Authorization: Basic $basic" push "https://atomgit.com/$($env:ATOMGIT_OWNER)/$($env:ATOMGIT_REPO).git" "refs/tags/${tag}:refs/tags/${tag}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem "dist/release" -File | ForEach-Object { $_.FullName })
+          $pre = if ("${{ steps.meta.outputs.prerelease }}" -eq "true") { @("--prerelease") } else { @() }
+          python tools/publish_atomgit_release.py `
+            --tag $tag `
+            --repo "$($env:ATOMGIT_OWNER)/$($env:ATOMGIT_REPO)" `
+            --assets @files `
+            @pre
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

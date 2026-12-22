@@ -1,0 +1,22 @@
+[selection]
+main = "gpt-sol"
+compaction = "fastext"
+
+[compaction]
+max_tokens = 4096 # 便签输出上限，主对话沿用模型上限
+
+[fallback]
+# 按顺序填写 models.toml 中的模型配置名；空列表保持单模型行为。
+main = []
+compaction = []
+cooldown = 300 # 主对话切换成功后，多久重新尝试首选模型（秒）
+
+[retention]
+# 自动存储治理（零 LLM 调用；默认永久保留聊天正文、全文检索与用量账单）
+enabled = true
+warm_after_days = 30            # 静置满 N 天自动释放底层请求快照、超长流与旧文件快照（0 关闭）
+trash_retention_days = 14       # 回收站保留天数，期满自动物理清理（0 仅手动清空）
+checkpoint_max_turns = 60       # 每个工作区保留最近 N 次完整文件检查点（0 不按次数限）
+checkpoint_retention_days = 30  # 文件检查点最长保留天数（0 不按天数限）
+cold_archive_after_days = 0     # 可选：静置满 N 天自动导出冷归档并卸载对话（默认 0 关闭）
+max_storage_mib = 2048          # 状态总占用软上限 MiB（超限时按 LRU 瘦身至 85%；0 不限制）

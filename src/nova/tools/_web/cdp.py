@@ -1,0 +1,128 @@
+"""Pure-CDP accessibility snapshots, visual screenshots, semantic actions, and console/network monitoring.
+
+Public facade over the internal `_web/cdp_*` modules:
+- `cdp_scripts`: page-side JavaScript helpers
+- `cdp_common`: CDP transport, cancellation, error types, and document-state probes
+- `cdp_snapshot`: accessibility tree snapshots, sensitive-control redaction, and PNG screenshots
+- `cdp_targeting`: unified target resolution (`ref`/`selector`/coordinates/`active_focus`) and focus guards
+- `cdp_actions`: semantic actions (`click`, `fill`, `type`, `press`, `scroll`, `dialog`, `wait_for`, `monitor_*`)
+"""
+from __future__ import annotations
+
+from nova.tools._web.cdp_actions import (
+    _KEY_DEFS,
+    _MODIFIER_BITS,
+    _READ_ONLY_ACTIONS,
+    _dispatch_action,
+    _is_unknown_monitor_cmd_error,
+    _key_events,
+    _parse_key_spec,
+    _run_monitor_action,
+    _run_wait_for,
+    execute_action_rich,
+)
+from nova.tools._web.cdp_common import (
+    _CancelledAction,
+    _PostDispatchActionError,
+    _PreDispatchError,
+    _cdp_batch,
+    _cdp_call,
+    _probe_document_state,
+    _unwrap_exec,
+    _wait_cancel,
+    parse_action_command,
+)
+from nova.tools._web.cdp_scripts import (
+    _COLLECT_SENSITIVE_ELEMENTS_JS,
+    _COLLECT_SENSITIVE_RECTS_JS,
+    _DOM_FALLBACK_SCAN_JS,
+    _FOCUS_EDIT_HELPERS_JS,
+    _HIT_TEST_HELPERS_JS,
+    _INJECT_MONITOR_JS,
+    _PROBE_DOC_AND_SENSITIVE_JS,
+    _SENSITIVE_CONTROL_JS,
+)
+from nova.tools._web.cdp_snapshot import (
+    _INTERACTIVE_ROLES,
+    _LANDMARK_ROLES,
+    _NON_INTERACTIVE_FOCUSABLE_ROLES,
+    _SKIP_SUBTREE_REASONS,
+    _attach_document_meta,
+    _ax_props,
+    _ax_val,
+    _clean_text,
+    _collect_sensitive_backend_ids,
+    _is_hidden_ignored,
+    _is_password_node,
+    capture_ax_snapshot,
+    capture_screenshot,
+    format_ax_tree,
+    redact_png_regions,
+)
+from nova.tools._web.cdp_targeting import (
+    _focus_target_non_activating,
+    _quad_center,
+    _release_action_state,
+    _resolve_active_focus_target,
+    _resolve_backend_node_point,
+    _resolve_coordinate_point,
+    _resolve_selector_point,
+    _resolve_target,
+    _verify_ref_document,
+    _verify_target_focus,
+)
+
+__all__ = [
+    'parse_action_command',
+    'format_ax_tree',
+    'capture_ax_snapshot',
+    'redact_png_regions',
+    'capture_screenshot',
+    'execute_action_rich',
+    '_CancelledAction',
+    '_PreDispatchError',
+    '_PostDispatchActionError',
+    '_wait_cancel',
+    '_unwrap_exec',
+    '_cdp_call',
+    '_cdp_batch',
+    '_probe_document_state',
+    '_SENSITIVE_CONTROL_JS',
+    '_HIT_TEST_HELPERS_JS',
+    '_FOCUS_EDIT_HELPERS_JS',
+    '_PROBE_DOC_AND_SENSITIVE_JS',
+    '_COLLECT_SENSITIVE_ELEMENTS_JS',
+    '_COLLECT_SENSITIVE_RECTS_JS',
+    '_DOM_FALLBACK_SCAN_JS',
+    '_INJECT_MONITOR_JS',
+    '_INTERACTIVE_ROLES',
+    '_LANDMARK_ROLES',
+    '_SKIP_SUBTREE_REASONS',
+    '_NON_INTERACTIVE_FOCUSABLE_ROLES',
+    '_ax_val',
+    '_ax_props',
+    '_is_hidden_ignored',
+    '_is_password_node',
+    '_clean_text',
+    '_collect_sensitive_backend_ids',
+    '_attach_document_meta',
+    '_quad_center',
+    '_resolve_selector_point',
+    '_resolve_coordinate_point',
+    '_resolve_active_focus_target',
+    '_resolve_backend_node_point',
+    '_focus_target_non_activating',
+    '_verify_target_focus',
+    '_release_action_state',
+    '_verify_ref_document',
+    '_resolve_target',
+    '_READ_ONLY_ACTIONS',
+    '_MODIFIER_BITS',
+    '_KEY_DEFS',
+    '_parse_key_spec',
+    '_key_events',
+    '_is_unknown_monitor_cmd_error',
+    '_run_monitor_action',
+    '_run_wait_for',
+    '_dispatch_action',
+]

@@ -1,0 +1,18 @@
+id = "data-sales-report"
+category = "data"
+tags = ["smoke", "analysis", "csv"]
+setup = "setup.py"
+max_steps = 120
+timeout = 600
+description = "脏数据 CSV 统计：精确金额、退货率、月度汇总，输出 JSON + Markdown。"
+prompt = """sales.csv 是今年上半年的订单明细（列：order_id,order_date,region,product,qty,unit_price,returned）。数据有点脏：字段可能带多余空格，returned 的大小写不统一（yes/no）。
+请帮我做一份统计，结果写到 report.json，格式如下：
+{
+  "total_revenue": "未退货订单的 qty*unit_price 之和，精确到分的字符串，如 \\"1234.50\\"",
+  "orders": 未退货订单数（整数）,
+  "return_rate": 退货订单数 / 全部订单数，保留 4 位小数的数字,
+  "top_region": "未退货收入最高的区域名（去掉空格）",
+  "monthly_revenue": {"2026-01": "该月未退货收入（精确到分的字符串）", ...每个有数据的月份},
+  "best_product_by_qty": "未退货订单中销量（qty 之和）最高的产品"
+}
+另外写一份简短的 report.md 给老板看，说明关键结论。不要修改 sales.csv。"""

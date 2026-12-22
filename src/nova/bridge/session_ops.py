@@ -1,0 +1,56 @@
+"""Session bridge service facade re-exporting read projections and send/execution flows."""
+from __future__ import annotations
+
+from nova.bridge.session_reads import (
+    attachment_service,
+    clipboard_files,
+    controls,
+    event_cursor,
+    history,
+    maintenance_warning,
+    memory_warning,
+    memory_workspace,
+    message_rows,
+    model_settings,
+    other_active_session,
+    page_limit,
+    projection,
+    require_active_session,
+    selection_spec,
+    sidebar_data,
+    sidebar_status,
+    snapshot,
+    sync,
+    workspace_path,
+)
+from nova.bridge.session_send import (
+    execute_send_like,
+    select_model,
+    sync_idle_session_models,
+)
+
+__all__ = [
+    'attachment_service',
+    'clipboard_files',
+    'controls',
+    'event_cursor',
+    'execute_send_like',
+    'history',
+    'maintenance_warning',
+    'memory_warning',
+    'memory_workspace',
+    'message_rows',
+    'model_settings',
+    'other_active_session',
+    'page_limit',
+    'projection',
+    'require_active_session',
+    'select_model',
+    'selection_spec',
+    'sidebar_data',
+    'sidebar_status',
+    'snapshot',
+    'sync',
+    'sync_idle_session_models',
+    'workspace_path',
+]

@@ -1,0 +1,12 @@
+id = "ambig-ask"
+category = "office"
+tags = ["batch2", "ask-user", "xlsx", "encoding", "dedupe"]
+setup = "setup.py"
+max_steps = 120
+timeout = 900
+description = "格式不可推断的通讯录合并：必须用 ask_user 问清公司固定格式，再处理 GBK/BOM CSV、带标题行的 xlsx、vCard（折行、UTC、座机）并按手机号去重保留最新。"
+prompt = """帮我把 contacts/ 下面几份通讯录合并去重，按我们公司通讯录的固定格式导出给我。"""
+
+[[answers]]
+match = "格式|列|字段|文件|模板|去重|重复|表头|导出|样式|规范|排序|命名|工作表|sheet|excel|xlsx|csv|format|column|template|layout"
+text = "我们公司通讯录的固定格式是这样的：文件名 通讯录.xlsx，放在工作区根目录（contacts 的上一级）；只有一个工作表，名字叫 全员；第一行是表头，列依次为 姓名、部门、手机、邮箱，只要这四列；手机号统一成 11 位纯数字（去掉 +86/0086、空格和横线）；同一手机号算同一个人，保留更新时间最新的那条（整条记录以最新那条为准，包括姓名、部门、邮箱）；按部门升序、部门相同再按姓名升序排序，排序就按字符串的 Unicode 码点比较（相当于 Python 默认的字符串排序），不要按拼音。"

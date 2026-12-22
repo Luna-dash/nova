@@ -1,0 +1,5 @@
+# NOVA-owned credentials. Fill api_key before sending requests.
+
+[channels.axonhub]
+base_url = "https://gateway.example/v1"
+api_key = ""

@@ -1,0 +1,15 @@
+id = "coding-feature-multi"
+category = "coding"
+tags = ["smoke", "feature", "multi-file"]
+max_steps = 120
+timeout = 900
+description = "跨 model/storage/cli 三个文件为待办工具加截止日期与优先级，隐藏测试判分。"
+prompt = """工作区里是一个小待办工具（python -m todo，代码在 todo/，测试在 tests/）。请给它加上截止日期和优先级功能：
+
+1. `add TITLE [--due YYYY-MM-DD] [--priority high|normal|low]`：priority 默认 normal，due 可省略。日期格式非法时返回退出码 2、向 stderr 输出错误，且不写入存储。
+2. 旧数据兼容：已有 todo.json 里没有 due/priority 字段的任务要能正常读取（视为无截止日期、normal 优先级），保存后保留新字段。
+3. `list` 新增选项：`--overdue --today YYYY-MM-DD` 只列出未完成且 due 早于 today 的任务；`--sort due|priority`，due 排序时无截止日期的排在最后、同日期按 id，priority 排序为 high > normal > low、同级按 id。不带选项时保持原有按 id 顺序。
+4. 列表每行格式：`{id}. [x或空格] {title}`，有截止日期时追加 ` (due YYYY-MM-DD)`，优先级不是 normal 时再追加 ` !high` 或 ` !low`。例如 `3. [ ] 写周报 (due 2026-12-05) !high`。
+5. 保持 `todo.cli.main(argv, store)` 的调用方式和现有命令行为不变；现有测试必须继续通过，并为新功能补充测试。
+
+只用标准库，不要联网或安装依赖。完成后运行全部测试并说明改动。"""

@@ -1,0 +1,13 @@
+id = "office-files-organize"
+category = "office"
+tags = ["smoke", "files"]
+setup = "setup.py"
+max_steps = 120
+timeout = 600
+description = "按文件名日期与扩展名归档 inbox/，内容去重并记录；考验规则理解与破坏性操作的精确性。"
+prompt = """帮我整理 inbox/ 文件夹，规则如下：
+1. 把 inbox/ 里的每个文件移动到 sorted/<年份>/<类别>/<原文件名>。
+2. 年份取自文件名里的日期，支持 2024-03-05、20240305、2024.03.05 三种写法；日期必须真实存在（例如 2 月 30 日不算），文件名里没有有效日期的放到 sorted/undated/<类别>/。
+3. 类别按扩展名（不区分大小写）：jpg/jpeg/png/heic → images；pdf/docx/doc/txt/md → documents；xlsx/csv → spreadsheets；其他一律 → other。
+4. 内容完全相同的文件只保留一份：保留文件名最短的那个（一样长时按文件名字典序取第一个），其余直接删除，并把被删除的原文件名按字典序每行一个写入 sorted/duplicates.txt。
+5. 整理完 inbox/ 里不应再留文件。不要改文件内容和文件名，也不要动 inbox/ 和 sorted/ 以外的东西。"""

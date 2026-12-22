@@ -1,0 +1,13 @@
+id = "data-excel-pivot"
+category = "data"
+tags = ["excel", "office"]
+setup = "setup.py"
+max_steps = 120
+timeout = 600
+description = "Excel 读写：按客户 × 季度透视已完成订单金额，输出新工作簿。"
+prompt = """orders.xlsx 的 Orders 表是全年订单（列：日期、客户、金额、状态）。请只统计状态为“已完成”的订单，做一个按客户和季度汇总金额的透视表，保存为新文件 pivot.xlsx：
+- 工作表名为 Pivot；第一行表头依次为：客户、Q1、Q2、Q3、Q4、合计
+- 每个客户一行，按“合计”从高到低排序；某季度没有订单填 0
+- 最后一行第一列写“合计”，其余列是各列总和
+- 金额保留两位小数，单元格直接写数值，不要用公式
+不要修改 orders.xlsx。"""

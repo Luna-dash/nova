@@ -1,0 +1,33 @@
+id = "long-logs-aggregate"
+category = "long"
+tags = ["batch2", "logs", "context-stress", "analysis"]
+setup = "setup.py"
+max_steps = 120
+timeout = 1200
+description = "3.7 MB 混合格式日志（文本+JSONL、时区、gzip、多行堆栈、轮转重复、截断行）的精确聚合统计。"
+prompt = """logs/ 目录下是两台机器（node-a、node-b）三月份 20 天的应用日志，文件很多也很大，有一部分是 .gz 压缩的。中途日志格式换过一次：
+
+1. 旧格式（*.log），一行一条记录，例如：
+   2024-03-01 12:00:00,123 ERROR    [payment] eid=1a2b3c4d5e6f req=R1234567 user=u0042 took=153ms msg=upstream timeout
+   - 时间是北京时间（UTC+8），行里不带时区；
+   - ERROR / CRITICAL 记录后面可能跟着多行 traceback，凡是不以时间戳开头的行都属于上一条记录，不是新记录；
+   - took 是耗时，单位可能是 ms 也可能是 s（如 took=1.532s），took=- 表示没有耗时；req=-、user=- 表示没有。
+2. 新格式（*.jsonl），每行一个 JSON 对象，字段有 ts、level、service、event_id、req_id、user_id、latency_ms（毫秒）、msg、stack 等。ts 带时区偏移（可能是 +08:00，也可能是 Z）；req_id / user_id / latency_ms 可能是 null 或者干脆没有这个字段，都按“没有”处理。
+
+统计口径（请严格按这个来）：
+- 去重：日志轮转时，每个文件开头会重复上一个文件末尾的若干条记录（换格式那天，重复的旧记录是以新格式写出来的）。event_id（旧格式里叫 eid）相同就是同一个事件，只算一次。另外轮转时有的 .jsonl 文件最后一行被截断了、不是合法 JSON，直接忽略即可（它的完整版本在下一个文件里）。
+- ERROR：只算级别字段恰好是 ERROR 的记录（不区分大小写）；WARNING、CRITICAL 等都不算，msg 或堆栈文字里出现 “ERROR” 字样也不算。
+- 所有时间一律换算成 UTC 再统计。
+
+请把结果写到 answer.json，格式：
+{
+  "total_events": 去重后的事件总数（所有级别）,
+  "duplicates_removed": 所有能完整解析的记录条数减去 total_events，即去重去掉了多少条,
+  "error_counts": {"2024-03-01": {"payment": 12, "auth": 3, ...}, ...}  —— 按 UTC 日期、按服务统计 ERROR 事件数（为 0 的可以不写）,
+  "affected_users": ERROR 事件中出现过的不同用户数（没有用户的不算）,
+  "top_slowest": [{"req_id": "R...", "latency_ms": 整数毫秒}, ...]  —— 最慢的 5 个请求，从慢到快；一个请求的耗时取它所有事件里耗时的最大值，没有 req 或没有耗时的事件不参与；耗时相同按 req_id 升序,
+  "payment_outage_start": "payment 服务最后一次持续故障的开始时间"
+}
+payment_outage_start 的定义：把去重后所有 payment 服务的事件（任何级别，两台机器合在一起）按 UTC 时间排序，从最后一条往前数，找出末尾那一段连续都是 ERROR 的事件，给出这一段第一条事件的时间，写成 UTC、精确到毫秒，例如 "2024-03-05T01:02:03.456Z"。
+
+不要修改或移动 logs/ 下的任何文件。"""

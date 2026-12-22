@@ -1,0 +1,893 @@
+/* ============================================================================
+ * NOVA Desktop 4-Layer Orthogonal Design Tokens
+ * Layer 1 (Layout):   data-layout   = dual-rail | floating | classic
+ * Layer 2 (Tone):     data-theme    = light | dark
+ *                     data-palette  = porcelain | botanical | jade | editorial
+ *                     data-dark-tone= espresso | obsidian | inkstone
+ * Layer 3 (FX):       data-surface  = frosted | tactile | hybrid | crisp
+ *                     data-ambient  = soft | vivid | off
+ * Layer 4 (Reading):  CSS custom properties driven by readingPreferences.ts
+ * ============================================================================ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  /* ---- Surface ladder (Light default: Porcelain — Sunlit Ivory Craft) ---- */
+  --color-canvas: #faf5ee;
+  --color-paper: #fffefc;
+  --color-panel: #ffffff;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-well: #f0e9df;
+  --color-hover: #eae2d6;
+  --color-active: #e0d6c7;
+
+  /* ---- Borders & hairlines ---- */
+  --color-hairline: #e4dbce;
+  --color-hairline-strong: #c2b7a8;
+  --color-line: #e4dbce;
+
+  /* ---- Ink & semantic text (WCAG AA >= 4.5:1 verified) ---- */
+  --color-ink: #1a1d24;
+  --color-ink-soft: #4a505e;
+  --color-ink-secondary: #4a505e;
+  --color-ink-faint: #616878;
+  --color-ink-muted: #616878;
+  --color-section-ink: #4a505e;
+
+  /* ---- Focal accents (Porcelain: Vivid Coral-Orange >=4.71:1 AA + Clear Cobalt Blue) ---- */
+  --color-accent: #d14012;
+  --color-accent-deep: #ad310a;
+  --color-accent-ink: #ad310a;
+  --color-accent-soft: #ffede3;
+  --color-on-accent: #ffffff;
+
+  --color-selected: #e6effe;
+  --color-selected-ink: #1d4ed8;
+
+  --color-attention: #ad310a;
+  --color-attention-soft: #ffede3;
+
+  /* ---- Semantic status ---- */
+  --color-info: #1d4ed8;
+  --color-info-soft: #e6effe;
+  --color-success: #046c4e;
+  --color-success-soft: #e6f9f1;
+  --color-warning: #9a5008;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-on-danger: #ffffff;
+
+  /* ---- Amber warm notice tokens ---- */
+  --color-amber-ink: #8c4b07;
+  --color-amber-card: #fef3d8;
+  --color-amber-rule: #d9a441;
+
+  /* ---- Usage chart series ---- */
+  --color-usage-input: #2563eb;
+  --color-usage-output: #e05224;
+  --color-usage-cache: #059669;
+
+  /* ---- Bubbles & scrollbars ---- */
+  --color-bubble-user: #ffefe5;
+  --color-scrollbar: #d5cbbd;
+  --color-scrollbar-hover: #bdb1a0;
+  --color-term-scrollbar: #4a4238;
+
+  /* ---- Always-dark embedded shell (terminal / tool wells) ---- */
+  --color-shell: #1b1815;
+  --color-shell-ink: #ebe2d2;
+  --color-shell-ink-strong: #f6efe2;
+  --color-shell-ink-soft: #a39784;
+  --color-shell-accent: #f49b76;
+  --color-shell-info: #8cc4de;
+  --color-shell-success: #8bc9a3;
+  --color-shell-danger: #f09c93;
+  --color-shell-hairline: #342e27;
+  --color-shell-hover: #28231d;
+
+  /* ---- Streamdown / shadcn bridge ---- */
+  --color-background: #ffffff;
+  --color-foreground: #1a1d24;
+  --color-muted: #fffefc;
+  --color-muted-foreground: #4a505e;
+  --color-border: #e4dbce;
+  --color-input: #e4dbce;
+  --color-primary: #d14012;
+  --color-primary-foreground: #ffffff;
+  --color-sidebar: #fffefc;
+
+  /* ---- Geometry & shadow ink ---- */
+  --kiki-shadow-ink: 30 35 54;
+  --kiki-sheet-shadow: 0 0 0 1px rgb(30 35 54 / 0.06), 0 2px 4px rgb(30 35 54 / 0.04),
+    0 12px 30px -16px rgb(30 35 54 / 0.16);
+  --kiki-sheet-radius: 14px;
+  --kiki-stage-gap: 10px;
+
+  /* ---- Local bundled typography stacks (zero external font URLs) ---- */
+  --font-display: 'Newsreader Variable', 'Newsreader', Georgia, 'Songti SC', 'Noto Serif SC', 'SimSun', serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Instrument Sans Variable', ui-sans-serif, system-ui, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', monospace;
+  --font-mono--font-feature-settings: 'liga' 0, 'calt' 0;
+}
+
+/* ---- Base motion durations ---- */
+:root {
+  --kiki-motion-instant: 90ms;
+  --kiki-motion-quick: 160ms;
+  --kiki-motion-base: 240ms;
+  --kiki-motion-slow: 420ms;
+  --kiki-motion-settle: 840ms;
+}
+
+/* ---- Light defaults, ambient glow tokens, surface & reading baselines ---- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --nova-chat-font-size: 13.5px;
+  --nova-message-gap: 10px;
+  --nova-line-height: 1.5;
+  --nova-paragraph-gap: 5px;
+  --nova-bubble-pad-y: 7px;
+  --nova-bubble-pad-x: 12.5px;
+  --nova-bubble-radius: 13.5px;
+  --nova-process-pad-y: 7px;
+  --nova-process-pad-x: 11px;
+  --nova-code-pad-y: 10.5px;
+  --nova-code-pad-x: 13px;
+  --nova-activity-min-h: 25px;
+  --nova-chat-gutter-x: 20px;
+  --nova-chat-gutter-y: 14px;
+  --kiki-chat-content-width: 840px;
+  --nova-frame-border-alpha: 0.6;
+  --nova-frame-shadow-alpha: 0.72;
+  --nova-frame-rim-alpha: 0.65;
+  --nova-frame-border: color-mix(in srgb, var(--color-hairline-strong) calc(var(--nova-frame-border-alpha, 0.6) * 100%), transparent);
+  --nova-frame-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(0.9 * var(--nova-frame-rim-alpha, 0.65))),
+    0 0 0 1px rgb(var(--kiki-shadow-ink) / calc(0.055 * var(--nova-frame-shadow-alpha, 0.72))),
+    0 2px 4px rgb(var(--kiki-shadow-ink) / calc(0.04 * var(--nova-frame-shadow-alpha, 0.72))),
+    0 10px 24px -14px rgb(var(--kiki-shadow-ink) / calc(0.15 * var(--nova-frame-shadow-alpha, 0.72)));
+  --focus-ring-width: 2px;
+
+  /* Ambient light field defaults (Porcelain: warm sunrise + clear sky + soft cream) */
+  --ambient-a: rgb(255 196 148 / 0.48);
+  --ambient-b: rgb(174 214 255 / 0.44);
+  --ambient-c: rgb(254 226 184 / 0.34);
+  --ambient-opacity: 0.76;
+
+  /* Base elevation & interactive control shadows */
+  --shadow-rim-top: inset 0 1px 0 rgb(255 255 255 / 0.92);
+  --shadow-card: var(--shadow-rim-top), 0 0 0 1px rgb(var(--kiki-shadow-ink) / 0.06),
+    0 2px 5px -1px rgb(var(--kiki-shadow-ink) / 0.05), 0 10px 26px -14px rgb(var(--kiki-shadow-ink) / 0.14);
+  --shadow-card-hover: var(--shadow-rim-top), 0 0 0 1px rgb(var(--kiki-shadow-ink) / 0.11),
+    0 4px 10px -2px rgb(var(--kiki-shadow-ink) / 0.08), 0 14px 30px -14px rgb(var(--kiki-shadow-ink) / 0.18);
+  --shadow-well: inset 0 1.5px 3px rgb(var(--kiki-shadow-ink) / 0.08),
+    inset 0 0 0 1px rgb(var(--kiki-shadow-ink) / 0.06);
+  --shadow-popover: var(--shadow-rim-top), 0 0 0 1px rgb(var(--kiki-shadow-ink) / 0.09),
+    0 14px 34px -10px rgb(var(--kiki-shadow-ink) / 0.22);
+  --shadow-control: var(--shadow-rim-top), 0 1px 2px rgb(var(--kiki-shadow-ink) / 0.06);
+  --shadow-control-primary: inset 0 1px 0 rgb(255 255 255 / 0.38),
+    0 6px 16px -6px color-mix(in srgb, var(--color-accent) 48%, transparent);
+  --kiki-sheet-shadow: var(--shadow-card);
+
+  /* Surface defaults (Frosted Glass baseline — zero full-viewport GPU blur textures;
+     bounded backdrop-filter lives strictly on chrome headers & popovers) */
+  --surface-sheet-bg: color-mix(in srgb, var(--color-paper) 86%, transparent);
+  --surface-sidebar-bg: color-mix(in srgb, var(--color-paper) 72%, transparent);
+  --surface-rail-bg: color-mix(in srgb, var(--color-panel) 78%, transparent);
+  --surface-sheet-border: rgb(255 255 255 / 0.92);
+  --surface-sheet-blur: none;
+  --surface-chrome-translucent: color-mix(in srgb, var(--color-panel) 78%, transparent);
+  --backdrop-chrome-blur: blur(12px) saturate(1.14);
+
+  /* Button Style defaults (ink: Vetta/Apple restrained charcoal primary + quiet tonal secondary) */
+  --btn-primary-bg: #1e222b;
+  --btn-primary-bg-hover: #2d3340;
+  --btn-primary-fg: #f9fafb;
+  --btn-primary-border: transparent;
+  --btn-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 2px 6px -2px rgb(27 31 40 / 0.28);
+
+  --btn-sec-bg: color-mix(in srgb, var(--color-ink) 5.5%, transparent);
+  --btn-sec-bg-hover: color-mix(in srgb, var(--color-ink) 9.5%, transparent);
+  --btn-sec-fg: var(--color-ink);
+  --btn-sec-border: transparent;
+  --btn-sec-shadow: none;
+
+  --btn-new-bg: color-mix(in srgb, var(--color-panel) 88%, transparent);
+  --btn-new-bg-hover: var(--color-panel);
+  --btn-new-fg: var(--color-ink);
+  --btn-new-border: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  --btn-new-shadow: inset 0 1px 0 rgb(255 255 255 / 0.94), 0 1px 2px rgb(var(--kiki-shadow-ink) / 0.06);
+  --btn-new-icon-bg: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --btn-new-icon-fg: var(--color-ink);
+}
+
+/* ============================================================================
+ * LAYER 2: LIGHT COLOR TONES (data-palette: porcelain | botanical | jade | editorial)
+ * ============================================================================ */
+
+:root:not([data-theme='dark'])[data-palette='botanical'] {
+  --color-canvas: #f8f7f2;
+  --color-paper: #ffffff;
+  --color-panel: #ffffff;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-well: #edf2f5;
+  --color-hover: #e5edf2;
+  --color-active: #dae5ec;
+
+  --color-hairline: #dce5ec;
+  --color-hairline-strong: #b2c2ce;
+  --color-line: #dce5ec;
+
+  --color-ink: #141c24;
+  --color-ink-soft: #425263;
+  --color-ink-secondary: #425263;
+  --color-ink-faint: #58697b;
+  --color-ink-muted: #58697b;
+  --color-section-ink: #425263;
+
+  --color-accent: #0277b6;
+  --color-accent-deep: #035f92;
+  --color-accent-ink: #035f92;
+  --color-accent-soft: #e0f2fe;
+  --color-on-accent: #ffffff;
+
+  --color-selected: #e0f2fe;
+  --color-selected-ink: #0369a1;
+  --color-attention: #c2410c;
+  --color-attention-soft: #ffedd5;
+
+  --color-info: #0369a1;
+  --color-info-soft: #e0f2fe;
+  --color-success: #046c4e;
+  --color-success-soft: #e6f9f1;
+  --color-warning: #9a5008;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-on-danger: #ffffff;
+
+  --color-usage-input: #0284c7;
+  --color-usage-output: #ea580c;
+  --color-usage-cache: #059669;
+
+  --color-bubble-user: #e6f5fe;
+  --color-primary: #0277b6;
+  --color-primary-foreground: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #141c24;
+  --color-muted: #ffffff;
+  --color-muted-foreground: #425263;
+  --color-border: #dce5ec;
+  --color-input: #dce5ec;
+  --color-sidebar: #ffffff;
+
+  --kiki-shadow-ink: 15 35 58;
+  --ambient-a: rgb(255 212 172 / 0.42);
+  --ambient-b: rgb(156 226 255 / 0.44);
+  --ambient-c: rgb(164 242 208 / 0.38);
+}
+
+:root:not([data-theme='dark'])[data-palette='jade'] {
+  --color-canvas: #f3ede3;
+  --color-paper: #fffefc;
+  --color-panel: #ffffff;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-well: #e8e0d3;
+  --color-hover: #e2d9c9;
+  --color-active: #d8cebc;
+
+  --color-hairline: #dfd6c7;
+  --color-hairline-strong: #bfb2a0;
+  --color-line: #dfd6c7;
+
+  --color-ink: #1c1917;
+  --color-ink-soft: #4e473f;
+  --color-ink-secondary: #4e473f;
+  --color-ink-faint: #675e54;
+  --color-ink-muted: #675e54;
+  --color-section-ink: #4e473f;
+
+  --color-accent: #cc3e12;
+  --color-accent-deep: #a5300c;
+  --color-accent-ink: #a5300c;
+  --color-accent-soft: #fce8de;
+  --color-on-accent: #ffffff;
+
+  --color-selected: #dff3f0;
+  --color-selected-ink: #0f6b63;
+  --color-attention: #a5300c;
+  --color-attention-soft: #fce8de;
+
+  --color-info: #0f6b63;
+  --color-info-soft: #dff3f0;
+  --color-success: #0e663e;
+  --color-success-soft: #e3f6ec;
+  --color-warning: #8c5105;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-on-danger: #ffffff;
+
+  --color-usage-input: #0d9488;
+  --color-usage-output: #d44719;
+  --color-usage-cache: #15803d;
+
+  --color-bubble-user: #f3ebe0;
+  --color-primary: #d44719;
+  --color-primary-foreground: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #1c1917;
+  --color-muted: #fffefc;
+  --color-muted-foreground: #4e473f;
+  --color-border: #dfd6c7;
+  --color-input: #dfd6c7;
+  --color-sidebar: #fffefc;
+
+  --kiki-shadow-ink: 44 35 24;
+  --ambient-a: rgb(250 206 164 / 0.36);
+  --ambient-b: rgb(148 232 218 / 0.32);
+  --ambient-c: rgb(246 228 194 / 0.32);
+}
+
+:root:not([data-theme='dark'])[data-palette='editorial'] {
+  --color-canvas: #f5f1e9;
+  --color-paper: #fffdf9;
+  --color-panel: #ffffff;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
+  --color-well: #ece6da;
+  --color-hover: #e6dfd1;
+  --color-active: #dcd3c2;
+
+  --color-hairline: #e4ddd0;
+  --color-hairline-strong: #c6bcaa;
+  --color-line: #e4ddd0;
+
+  --color-ink: #1b1a17;
+  --color-ink-soft: #4b453e;
+  --color-ink-secondary: #4b453e;
+  --color-ink-faint: #665e54;
+  --color-ink-muted: #665e54;
+  --color-section-ink: #4b453e;
+
+  --color-accent: #c8401a;
+  --color-accent-deep: #9c3012;
+  --color-accent-ink: #9c3012;
+  --color-accent-soft: #f8e3d8;
+  --color-on-accent: #ffffff;
+
+  --color-selected: #dfe9f2;
+  --color-selected-ink: #1d4d6d;
+  --color-attention: #9c3012;
+  --color-attention-soft: #fae3d7;
+
+  --color-bubble-user: #efe9dd;
+  --color-primary: #c8401a;
+  --color-primary-foreground: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #1b1a17;
+  --color-muted: #fffdf9;
+  --color-muted-foreground: #4b453e;
+  --color-border: #e4ddd0;
+  --color-input: #e4ddd0;
+  --color-sidebar: #fffdf9;
+
+  --kiki-shadow-ink: 27 26 23;
+  --ambient-a: rgb(244 210 176 / 0.30);
+  --ambient-b: rgb(196 220 242 / 0.28);
+  --ambient-c: rgb(242 228 198 / 0.24);
+}
+
+/* ============================================================================
+ * LAYER 2: DARK COLOR TONES (data-dark-tone: espresso | obsidian | inkstone)
+ * ============================================================================ */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #171412;
+  --color-paper: #211d1a;
+  --color-panel: #292420;
+  --color-surface: #292420;
+  --color-elevated: #322c27;
+  --color-well: #14110f;
+  --color-hover: #322c27;
+  --color-active: #3c352f;
+
+  --color-hairline: #38312b;
+  --color-hairline-strong: #594f45;
+  --color-line: #38312b;
+
+  --color-ink: #f3eee6;
+  --color-ink-soft: #cdc4b7;
+  --color-ink-secondary: #cdc4b7;
+  --color-ink-faint: #a89d8f;
+  --color-ink-muted: #a89d8f;
+  --color-section-ink: #cdc4b7;
+
+  --color-accent: #f28860;
+  --color-accent-deep: #f7a483;
+  --color-accent-ink: #f69c78;
+  --color-accent-soft: #3c271e;
+  --color-on-accent: #24140d;
+
+  --color-amber-ink: #ebb968;
+  --color-amber-card: #342b1f;
+  --color-amber-rule: #9a7a3f;
+
+  --color-selected: #213245;
+  --color-selected-ink: #7cb8fa;
+
+  --color-info: #7cb8fa;
+  --color-info-soft: #1d2d3f;
+  --color-success: #6fd1a2;
+  --color-success-soft: #1a3026;
+  --color-warning: #ebb968;
+  --color-warning-soft: #342b1f;
+  --color-danger: #f39990;
+  --color-danger-soft: #3c2120;
+  --color-on-danger: #2b1110;
+  --color-attention: #f69c78;
+  --color-attention-soft: #3c271e;
+
+  --color-usage-input: #69afe0;
+  --color-usage-output: #f09c69;
+  --color-usage-cache: #6fd1a2;
+
+  --color-bubble-user: #2f2924;
+  --color-scrollbar: #544b42;
+  --color-scrollbar-hover: #75695c;
+  --color-term-scrollbar: #574e44;
+
+  --color-shell: #14110f;
+  --color-shell-ink: #e8dfd2;
+  --color-shell-ink-strong: #f6efe4;
+  --color-shell-ink-soft: #a89d8f;
+  --color-shell-danger: #f39990;
+  --color-shell-hairline: #38312b;
+  --color-shell-hover: #292420;
+
+  --color-background: #292420;
+  --color-foreground: #f3eee6;
+  --color-muted: #211d1a;
+  --color-muted-foreground: #cdc4b7;
+  --color-border: #38312b;
+  --color-input: #38312b;
+  --color-primary: #f28860;
+  --color-primary-foreground: #24140d;
+  --color-sidebar: #211d1a;
+
+  --kiki-shadow-ink: 0 0 0;
+  --ambient-a: rgb(240 90 40 / 0.16);
+  --ambient-b: rgb(59 130 246 / 0.14);
+  --ambient-c: rgb(245 158 11 / 0.10);
+
+  --shadow-rim-top: inset 0 1px 0 rgb(255 248 238 / 0.09);
+  --shadow-card: var(--shadow-rim-top), 0 0 0 1px rgb(243 238 230 / 0.08),
+    0 12px 28px -12px rgb(0 0 0 / 0.58);
+  --shadow-card-hover: var(--shadow-rim-top), 0 0 0 1px rgb(243 238 230 / 0.14),
+    0 16px 34px -12px rgb(0 0 0 / 0.68);
+  --shadow-well: inset 0 1.5px 3px rgb(0 0 0 / 0.42),
+    inset 0 0 0 1px rgb(243 238 230 / 0.06);
+  --shadow-popover: var(--shadow-rim-top), 0 0 0 1px rgb(243 238 230 / 0.11),
+    0 18px 42px -12px rgb(0 0 0 / 0.72);
+  --shadow-control: var(--shadow-rim-top), 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-control-primary: inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 6px 16px -6px rgb(0 0 0 / 0.6);
+  --nova-frame-shadow:
+    inset 0 1px 0 rgb(255 248 238 / calc(0.09 * var(--nova-frame-rim-alpha, 0.65))),
+    0 0 0 1px rgb(243 238 230 / calc(0.075 * var(--nova-frame-shadow-alpha, 0.72))),
+    0 12px 26px -12px rgb(0 0 0 / calc(0.58 * var(--nova-frame-shadow-alpha, 0.72)));
+  --kiki-sheet-shadow: var(--shadow-card);
+
+  --surface-sheet-bg: color-mix(in srgb, var(--color-paper) 82%, transparent);
+  --surface-sidebar-bg: color-mix(in srgb, var(--color-paper) 74%, transparent);
+  --surface-rail-bg: color-mix(in srgb, var(--color-panel) 82%, transparent);
+  --surface-sheet-border: rgb(255 255 255 / 0.10);
+  --surface-chrome-translucent: color-mix(in srgb, var(--color-panel) 80%, transparent);
+
+  /* Dark Button Style defaults (ink: warm ivory inverted primary + quiet 7.5% glass secondary) */
+  --btn-primary-bg: #f1efea;
+  --btn-primary-bg-hover: #ffffff;
+  --btn-primary-fg: #161820;
+  --btn-primary-border: transparent;
+  --btn-primary-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.55);
+
+  --btn-sec-bg: rgb(255 255 255 / 0.075);
+  --btn-sec-bg-hover: rgb(255 255 255 / 0.125);
+  --btn-sec-fg: var(--color-ink);
+  --btn-sec-border: transparent;
+  --btn-sec-shadow: none;
+
+  --btn-new-bg: rgb(255 255 255 / 0.065);
+  --btn-new-bg-hover: rgb(255 255 255 / 0.105);
+  --btn-new-fg: var(--color-ink);
+  --btn-new-border: rgb(255 255 255 / 0.09);
+  --btn-new-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --btn-new-icon-bg: rgb(255 255 255 / 0.1);
+  --btn-new-icon-fg: var(--color-ink);
+}
+
+[data-theme='dark'][data-dark-tone='obsidian'] {
+  --color-canvas: #151413;
+  --color-paper: #1f1d1b;
+  --color-panel: #272522;
+  --color-surface: #272522;
+  --color-elevated: #302d29;
+  --color-well: #121110;
+  --color-hover: #2f2c28;
+  --color-active: #393530;
+
+  --color-hairline: #36322d;
+  --color-hairline-strong: #57514a;
+  --color-line: #36322d;
+
+  --color-ink: #f2eee9;
+  --color-ink-soft: #cac4bc;
+  --color-ink-secondary: #cac4bc;
+  --color-ink-faint: #a49e95;
+  --color-ink-muted: #a49e95;
+  --color-section-ink: #cac4bc;
+
+  --color-accent: #f08458;
+  --color-accent-deep: #f5a07d;
+  --color-accent-ink: #f49872;
+  --color-accent-soft: #3a261e;
+  --color-on-accent: #24140d;
+
+  --color-selected: #193432;
+  --color-selected-ink: #5eead4;
+  --color-info: #5eead4;
+  --color-info-soft: #193432;
+
+  --color-bubble-user: #2d2925;
+  --color-background: #272522;
+  --color-foreground: #f2eee9;
+  --color-muted: #1f1d1b;
+  --color-muted-foreground: #cac4bc;
+  --color-border: #36322d;
+  --color-input: #36322d;
+  --color-primary: #f08458;
+  --color-primary-foreground: #24140d;
+  --color-sidebar: #1f1d1b;
+
+  --ambient-a: rgb(240 106 62 / 0.14);
+  --ambient-b: rgb(20 184 166 / 0.14);
+  --ambient-c: rgb(217 164 65 / 0.08);
+}
+
+[data-theme='dark'][data-dark-tone='inkstone'] {
+  --color-canvas: #121821;
+  --color-paper: #1a222f;
+  --color-panel: #222c3c;
+  --color-surface: #222c3c;
+  --color-elevated: #2a3648;
+  --color-well: #0f141c;
+  --color-hover: #283344;
+  --color-active: #313f54;
+
+  --color-hairline: #324054;
+  --color-hairline-strong: #536680;
+  --color-line: #324054;
+
+  --color-ink: #eff4fa;
+  --color-ink-soft: #c4d0df;
+  --color-ink-secondary: #c4d0df;
+  --color-ink-faint: #9aaabd;
+  --color-ink-muted: #9aaabd;
+  --color-section-ink: #c4d0df;
+
+  --color-accent: #56c4f8;
+  --color-accent-deep: #7dd3fc;
+  --color-accent-ink: #7dd3fc;
+  --color-accent-soft: #183448;
+  --color-on-accent: #0b2234;
+
+  --color-selected: #1a354a;
+  --color-selected-ink: #7dd3fc;
+  --color-info: #7dd3fc;
+  --color-info-soft: #1a354a;
+  --color-success: #5eead4;
+  --color-success-soft: #15342e;
+  --color-attention: #fb9e62;
+  --color-attention-soft: #3a271c;
+
+  --color-bubble-user: #243346;
+  --color-scrollbar: #475870;
+  --color-scrollbar-hover: #647a98;
+  --color-term-scrollbar: #475870;
+
+  --color-shell: #0e131b;
+  --color-shell-ink: #d5e0ec;
+  --color-shell-ink-strong: #f0f5fb;
+  --color-shell-ink-soft: #96a7bc;
+  --color-shell-hairline: #324054;
+  --color-shell-hover: #1d2838;
+
+  --color-background: #222c3c;
+  --color-foreground: #eff4fa;
+  --color-muted: #1a222f;
+  --color-muted-foreground: #c4d0df;
+  --color-border: #324054;
+  --color-input: #324054;
+  --color-primary: #56c4f8;
+  --color-primary-foreground: #0b2234;
+  --color-sidebar: #1a222f;
+
+  --ambient-a: rgb(14 165 233 / 0.17);
+  --ambient-b: rgb(16 185 129 / 0.14);
+  --ambient-c: rgb(249 115 22 / 0.08);
+}
+
+/* ============================================================================
+ * LAYER 3: SURFACE & MATERIAL FX (data-surface: frosted | tactile | hybrid | crisp)
+ * ============================================================================ */
+
+:root[data-surface='frosted'] {
+  --surface-sheet-bg: color-mix(in srgb, var(--color-paper) 84%, transparent);
+  --surface-sidebar-bg: color-mix(in srgb, var(--color-paper) 76%, transparent);
+  --surface-rail-bg: color-mix(in srgb, var(--color-panel) 84%, transparent);
+  --surface-sheet-border: rgb(255 255 255 / 0.92);
+  --surface-sheet-blur: none;
+  --surface-chrome-translucent: color-mix(in srgb, var(--color-panel) 78%, transparent);
+  --backdrop-chrome-blur: blur(12px) saturate(1.14);
+  --shadow-rim-top: inset 0 1px 0 rgb(255 255 255 / 0.94);
+  --kiki-sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.94),
+    0 0 0 1px var(--surface-sheet-border),
+    0 14px 36px -16px rgb(var(--kiki-shadow-ink) / 0.15);
+  --shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.92),
+    0 2px 6px -2px rgb(var(--kiki-shadow-ink) / 0.09);
+  --shadow-control-primary: inset 0 1px 0 rgb(255 255 255 / 0.42),
+    0 8px 20px -6px color-mix(in srgb, var(--color-accent) 52%, transparent);
+}
+
+[data-theme='dark'][data-surface='frosted'] {
+  --surface-sheet-bg: color-mix(in srgb, var(--color-paper) 80%, transparent);
+  --surface-sidebar-bg: color-mix(in srgb, var(--color-paper) 72%, transparent);
+  --surface-rail-bg: color-mix(in srgb, var(--color-panel) 80%, transparent);
+  --surface-sheet-border: rgb(255 255 255 / 0.11);
+  --shadow-rim-top: inset 0 1px 0 rgb(255 255 255 / 0.11);
+  --kiki-sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11),
+    0 0 0 1px var(--surface-sheet-border),
+    0 16px 38px -14px rgb(0 0 0 / 0.65);
+}
+
+:root[data-surface='tactile'] {
+  --surface-sheet-bg: var(--color-paper);
+  --surface-sidebar-bg: var(--color-paper);
+  --surface-rail-bg: var(--color-panel);
+  --surface-sheet-border: color-mix(in srgb, var(--color-hairline-strong) 78%, transparent);
+  --surface-sheet-blur: none;
+  --surface-chrome-translucent: var(--color-panel);
+  --backdrop-chrome-blur: none;
+  --shadow-rim-top: inset 0 1px 0 rgb(255 255 255 / 0.96);
+  --kiki-sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.96),
+    0 0 0 1px var(--surface-sheet-border),
+    0 2px 0 rgb(var(--kiki-shadow-ink) / 0.07),
+    0 10px 24px -14px rgb(var(--kiki-shadow-ink) / 0.16);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.96),
+    0 2px 0 rgb(var(--kiki-shadow-ink) / 0.07),
+    0 4px 10px -6px rgb(var(--kiki-shadow-ink) / 0.12);
+  --shadow-well: inset 0 2px 4px rgb(var(--kiki-shadow-ink) / 0.11),
+    inset 0 0 0 1px rgb(var(--kiki-shadow-ink) / 0.09);
+  --shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.96),
+    0 2px 0 rgb(var(--kiki-shadow-ink) / 0.10),
+    0 3px 6px -2px rgb(var(--kiki-shadow-ink) / 0.08);
+  --shadow-control-primary: inset 0 1px 0 rgb(255 255 255 / 0.42),
+    0 2.5px 0 color-mix(in srgb, var(--color-accent-deep) 92%, #000),
+    0 6px 14px -6px color-mix(in srgb, var(--color-accent) 44%, transparent);
+}
+
+[data-theme='dark'][data-surface='tactile'] {
+  --surface-sheet-bg: var(--color-paper);
+  --surface-sidebar-bg: var(--color-paper);
+  --surface-rail-bg: var(--color-panel);
+  --surface-sheet-border: rgb(255 255 255 / 0.10);
+  --shadow-rim-top: inset 0 1px 0 rgb(255 248 238 / 0.12);
+  --kiki-sheet-shadow: inset 0 1px 0 rgb(255 248 238 / 0.12),
+    0 0 0 1px var(--surface-sheet-border),
+    0 2px 0 rgb(0 0 0 / 0.58),
+    0 12px 26px -12px rgb(0 0 0 / 0.65);
+  --shadow-card: inset 0 1px 0 rgb(255 248 238 / 0.11),
+    0 2px 0 rgb(0 0 0 / 0.52),
+    0 6px 16px -8px rgb(0 0 0 / 0.55);
+  --shadow-well: inset 0 2px 5px rgb(0 0 0 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-control: inset 0 1px 0 rgb(255 248 238 / 0.11),
+    0 2px 0 rgb(0 0 0 / 0.55);
+  --shadow-control-primary: inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 2.5px 0 rgb(0 0 0 / 0.65);
+}
+
+:root[data-surface='hybrid'] {
+  --surface-sheet-bg: color-mix(in srgb, var(--color-paper) 93%, transparent);
+  --surface-sidebar-bg: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  --surface-rail-bg: color-mix(in srgb, var(--color-panel) 92%, transparent);
+  --surface-sheet-border: color-mix(in srgb, var(--color-hairline-strong) 55%, rgb(255 255 255 / 0.8));
+  --surface-sheet-blur: none;
+  --surface-chrome-translucent: color-mix(in srgb, var(--color-panel) 88%, transparent);
+  --backdrop-chrome-blur: blur(8px) saturate(1.06);
+}
+
+[data-theme='dark'][data-surface='hybrid'] {
+  --surface-sheet-bg: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  --surface-sidebar-bg: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  --surface-rail-bg: color-mix(in srgb, var(--color-panel) 92%, transparent);
+  --surface-sheet-border: rgb(255 255 255 / 0.09);
+  --surface-chrome-translucent: color-mix(in srgb, var(--color-panel) 88%, transparent);
+}
+
+:root[data-surface='crisp'] {
+  --surface-sheet-bg: var(--color-paper);
+  --surface-sidebar-bg: var(--color-paper);
+  --surface-rail-bg: var(--color-panel);
+  --surface-sheet-border: var(--color-hairline);
+  --surface-sheet-blur: none;
+  --surface-chrome-translucent: var(--color-panel);
+  --backdrop-chrome-blur: none;
+  --shadow-rim-top: none;
+  --kiki-sheet-shadow: 0 0 0 1px var(--color-hairline), 0 2px 6px -4px rgb(var(--kiki-shadow-ink) / 0.08);
+  --shadow-card: 0 0 0 1px var(--color-hairline);
+  --shadow-card-hover: 0 0 0 1px var(--color-hairline-strong);
+  --shadow-well: inset 0 0 0 1px var(--color-hairline);
+  --shadow-control: 0 0 0 1px var(--color-hairline);
+  --shadow-control-primary: 0 1px 2px rgb(var(--kiki-shadow-ink) / 0.14);
+}
+
+/* ============================================================================
+ * LAYER 3C: BUTTON STYLE PRESETS (data-button-style: ink | tinted | solid)
+ * ============================================================================ */
+
+:root:not([data-theme='dark'])[data-button-style='tinted'] {
+  --btn-primary-bg: color-mix(in srgb, var(--color-accent-soft) 94%, var(--color-panel));
+  --btn-primary-bg-hover: color-mix(in srgb, var(--color-accent) 18%, var(--color-panel));
+  --btn-primary-fg: var(--color-accent-ink);
+  --btn-primary-border: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  --btn-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.88),
+    0 2px 6px -3px color-mix(in srgb, var(--color-accent) 28%, transparent);
+
+  --btn-sec-bg: color-mix(in srgb, var(--color-panel) 78%, transparent);
+  --btn-sec-bg-hover: var(--color-panel);
+  --btn-sec-fg: var(--color-ink-soft);
+  --btn-sec-border: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  --btn-sec-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+
+  --btn-new-bg: color-mix(in srgb, var(--color-accent-soft) 90%, var(--color-panel));
+  --btn-new-bg-hover: color-mix(in srgb, var(--color-accent) 16%, var(--color-panel));
+  --btn-new-fg: var(--color-accent-ink);
+  --btn-new-border: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  --btn-new-shadow: inset 0 1px 0 rgb(255 255 255 / 0.88),
+    0 2px 8px -4px color-mix(in srgb, var(--color-accent) 24%, transparent);
+  --btn-new-icon-bg: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  --btn-new-icon-fg: var(--color-accent-ink);
+}
+
+[data-theme='dark'][data-button-style='tinted'] {
+  --btn-primary-bg: color-mix(in srgb, var(--color-accent) 20%, var(--color-panel));
+  --btn-primary-bg-hover: color-mix(in srgb, var(--color-accent) 28%, var(--color-panel));
+  --btn-primary-fg: var(--color-accent-ink);
+  --btn-primary-border: color-mix(in srgb, var(--color-accent) 36%, transparent);
+  --btn-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+
+  --btn-sec-bg: rgb(255 255 255 / 0.065);
+  --btn-sec-bg-hover: rgb(255 255 255 / 0.11);
+  --btn-sec-fg: var(--color-ink);
+  --btn-sec-border: rgb(255 255 255 / 0.09);
+  --btn-sec-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  --btn-new-bg: color-mix(in srgb, var(--color-accent) 15%, var(--color-panel));
+  --btn-new-bg-hover: color-mix(in srgb, var(--color-accent) 22%, var(--color-panel));
+  --btn-new-fg: var(--color-accent-ink);
+  --btn-new-border: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --btn-new-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --btn-new-icon-bg: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  --btn-new-icon-fg: var(--color-accent-ink);
+}
+
+:root[data-button-style='solid'] {
+  --btn-primary-bg: var(--color-accent);
+  --btn-primary-bg-hover: var(--color-accent-deep);
+  --btn-primary-fg: var(--color-on-accent);
+  --btn-primary-border: color-mix(in srgb, var(--color-accent-deep) 35%, transparent);
+  --btn-primary-shadow: var(--shadow-control-primary);
+
+  --btn-sec-bg: var(--color-panel);
+  --btn-sec-bg-hover: var(--color-hover);
+  --btn-sec-fg: var(--color-ink);
+  --btn-sec-border: var(--color-hairline-strong);
+  --btn-sec-shadow: var(--shadow-control);
+
+  --btn-new-bg: var(--color-accent);
+  --btn-new-bg-hover: var(--color-accent-deep);
+  --btn-new-fg: var(--color-on-accent);
+  --btn-new-border: color-mix(in srgb, var(--color-accent-deep) 38%, transparent);
+  --btn-new-shadow: var(--shadow-control-primary);
+  --btn-new-icon-bg: rgb(255 255 255 / 0.18);
+  --btn-new-icon-fg: var(--color-on-accent);
+}
+
+/* ============================================================================
+ * LAYER 3B: AMBIENT LIGHT FIELD (data-ambient: soft | vivid | off)
+ * ============================================================================ */
+
+:root[data-ambient='soft'] {
+  --ambient-opacity: 0.76;
+}
+:root[data-ambient='vivid'] {
+  --ambient-opacity: 1;
+}
+:root[data-ambient='off'] {
+  --ambient-opacity: 0;
+}
+
+/* ============================================================================
+ * LAYER 1: LAYOUT GEOMETRY TOKENS (data-layout: dual-rail | floating | classic)
+ * ============================================================================ */
+
+:root[data-layout='dual-rail'] {
+  --kiki-sheet-radius: 14px;
+  --kiki-stage-gap: 10px;
+}
+:root[data-layout='floating'] {
+  --kiki-sheet-radius: 16px;
+  --kiki-stage-gap: 10px;
+}
+:root[data-layout='classic'] {
+  --kiki-sheet-radius: 12px;
+  --kiki-stage-gap: 8px;
+}
+
+/* ============================================================================
+ * Accessibility & System Preference Fallbacks
+ * ============================================================================ */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme='dark'],
+  :root[data-surface='frosted'],
+  :root[data-surface='hybrid'],
+  [data-theme='dark'][data-surface='frosted'],
+  [data-theme='dark'][data-surface='hybrid'] {
+    --surface-sheet-bg: var(--color-paper);
+    --surface-sidebar-bg: var(--color-paper);
+    --surface-rail-bg: var(--color-panel);
+    --surface-sheet-blur: none;
+    --surface-chrome-translucent: var(--color-panel);
+    --backdrop-chrome-blur: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kiki-motion-instant: 0.01ms;
+    --kiki-motion-quick: 0.01ms;
+    --kiki-motion-base: 0.01ms;
+    --kiki-motion-slow: 0.01ms;
+    --kiki-motion-settle: 0.01ms;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-theme='dark'] {
+    --shadow-rim-top: none;
+    --shadow-card: 0 0 0 1px CanvasText;
+    --shadow-card-hover: 0 0 0 2px Highlight;
+    --shadow-well: 0 0 0 1px CanvasText;
+    --shadow-popover: 0 0 0 1px CanvasText;
+    --shadow-control: 0 0 0 1px CanvasText;
+    --shadow-control-primary: 0 0 0 1px Highlight;
+    --kiki-sheet-shadow: 0 0 0 1px CanvasText;
+    --surface-sheet-bg: Canvas;
+    --surface-sidebar-bg: Canvas;
+    --surface-rail-bg: Canvas;
+    --surface-chrome-translucent: Canvas;
+    --surface-sheet-blur: none;
+    --backdrop-chrome-blur: none;
+    --ambient-opacity: 0;
+  }
+}

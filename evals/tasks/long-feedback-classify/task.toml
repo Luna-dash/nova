@@ -1,0 +1,13 @@
+id = "long-feedback-classify"
+category = "long"
+tags = ["smoke", "reading", "context"]
+setup = "setup.py"
+max_steps = 120
+timeout = 1200
+description = "40 封带引用历史和签名噪声的客服邮件逐封理解分类，考验长上下文与批量阅读。"
+prompt = """emails/ 里有 40 封客户邮件。请逐封阅读，判断客户这封邮件（最新这段话，不算“原始邮件”引用的历史内容和签名广告）的诉求，整理成 feedback.csv，列为：file,category,product,order_id
+- file：文件名，如 mail_01.txt
+- category：退款、物流、质量、咨询、表扬 五选一
+- product：客户这次说的产品（保温杯、帆布包、台灯、耳机、笔记本之一）
+- order_id：客户这次提到的订单号
+每封邮件一行，共 40 行（不含表头）。"""

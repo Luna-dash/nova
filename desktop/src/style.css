@@ -1,0 +1,2197 @@
+@import 'tailwindcss';
+/* Unified NOVA design tokens, palettes, Z0-Z4 elevation, typography & a11y
+ * fallbacks. Imported here rather than from main.tsx so `@theme` joins
+ * Tailwind v4's compilation unit and generates real utilities & opacity modifiers. */
+@import './styles/tokens.css';
+@import './styles/tool-pages.css';
+@import './styles/artifact-preview.css';
+@import './styles/nova-prose.css';
+
+/* Let Tailwind see the utility classes used inside Streamdown's dist (the
+ * code plugin's dist has none, but the directive is cheap insurance). */
+@source '../node_modules/streamdown/dist/*.js';
+@source '../node_modules/@streamdown/code/dist/*.js';
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Phone keyboard + dynamic toolbars: `interactive-widget=resizes-content`
+ * (see index.html) lets Chromium shrink the layout viewport itself; elsewhere
+ * (iOS Safari) the layout viewport never shrinks for the software keyboard,
+ * so the app height chain follows --kiki-visual-height, mirrored from
+ * visualViewport by useVisualViewportHeightVar. Coarse pointers only: desktop
+ * pinch-zoom must keep the layout height. */
+@media (pointer: coarse) {
+  html,
+  body,
+  #root {
+    height: var(--kiki-visual-height, 100%);
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: var(--nova-body-weight, 400);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;
+}
+
+/* Visible keyboard focus on all interactive elements. The ring width is a
+ * token so a skin can thicken it (High contrast: 3px); 2px everywhere else. */
+:root {
+  --focus-ring-width: 2px;
+}
+:root[data-skin='contrast'] {
+  --focus-ring-width: 3px;
+}
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-selected-ink);
+  outline-offset: 2px;
+}
+/* Tailwind's `focus-visible:outline-2` rings (most buttons and fields) set
+ * their own width; High contrast widens those too. Other skins never match. */
+:root[data-skin='contrast'] :focus-visible {
+  outline-width: var(--focus-ring-width);
+}
+
+/* Reduce motion for the focus outline when users prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  :focus-visible {
+    transition: none;
+  }
+}
+
+/* Suppress CSS transitions transiently while root data-theme switches so
+ * light <-> dark inversions settle immediately without mid-grey contrast flashes. */
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+.font-display {
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+}
+
+/* ---- embedded terminal (xterm.js) ---- */
+/* Inner breathing room for the ink island; the fit addon measures the host
+ * element, so the padding lives on xterm's own box. */
+.kiki-term .xterm {
+  padding: 8px 12px;
+}
+.kiki-term .xterm-viewport {
+  /* warm scrollbar on the dark island */
+  scrollbar-color: var(--color-term-scrollbar) transparent;
+}
+.kiki-term .xterm .xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--color-term-scrollbar);
+}
+/* The bar cursor reads better with a touch of glow on ink. */
+.kiki-term .xterm .xterm-cursor-layer .xterm-cursor {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+/* ---- scrollbars: thin warm neutral ---- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-hover);
+}
+
+/* ---- motion ---- */
+@keyframes kiki-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kiki-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes kiki-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes kiki-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-enter {
+  animation: kiki-enter 200ms ease-out both;
+}
+
+/* Find in this conversation (lib/timelineFind.ts): painted with the CSS
+ * Custom Highlight API, so the DOM (markdown, code) is never rewritten. Every
+ * match gets the attention wash; the current one takes the attention ink as
+ * its ground with paper text on it. Text colour stays readable on both
+ * (attention-soft keeps ink ≥ 4.5:1; paper on attention is ≥ 5:1 in light,
+ * and the dark paper on the lifted dark attention is higher). No browser
+ * yellow. */
+::highlight(kiki-find) {
+  background-color: var(--color-attention-soft);
+  color: var(--color-ink);
+}
+
+::highlight(kiki-find-current) {
+  background-color: var(--color-attention);
+  color: var(--color-paper);
+}
+
+/* Search-result landing: a short accent pulse on the target settings card. */
+/* Settings groups are flat rows, so the search-hit flash washes the group
+   instead of ringing a card that no longer has a border. */
+@keyframes kiki-card-flash {
+  0% {
+    background-color: var(--color-accent-soft);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.settings-card-flash {
+  animation: kiki-card-flash 1.8s ease-out;
+  border-radius: 0.75rem;
+}
+
+.status-dot-busy {
+  animation: kiki-pulse-dot 1.6s ease-in-out infinite;
+}
+
+.stream-caret {
+  color: var(--color-accent);
+  animation: kiki-caret 1s step-end infinite;
+}
+
+.spinner {
+  animation: kiki-spin 0.9s linear infinite;
+}
+
+.expand-collapse {
+  transition: grid-template-rows 180ms ease-out;
+}
+
+/* Collapsed long user messages: mask the CONTENT (not an overlay), so the
+ * fade composes over any bubble background (codeg's collapsed-content-fade,
+ * Apache-2.0). Only applied when the content actually overflows. */
+.collapsed-content-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter,
+  .settings-card-flash,
+  .status-dot-busy,
+  .stream-caret,
+  .spinner {
+    animation: none;
+  }
+  .expand-collapse {
+    transition: none;
+  }
+}
+
+/* ---- Orthogonal Layer 3B: Ambient Canvas Light Field ---- */
+.nova-app-root {
+  isolation: isolate;
+}
+.nova-app-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--ambient-opacity, 0.76);
+  background:
+    radial-gradient(64% 58% at 8% 4%, var(--ambient-a, transparent) 0%, transparent 66%),
+    radial-gradient(56% 52% at 94% 8%, var(--ambient-b, transparent) 0%, transparent 64%),
+    radial-gradient(60% 48% at 52% 98%, var(--ambient-c, transparent) 0%, transparent 68%);
+  transition: opacity var(--kiki-motion-base) ease-out;
+}
+.nova-app-root > .app-stage {
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 960px) {
+  .nova-app-root > .app-sidebar {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.app-sidebar {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: var(--kiki-sidebar-width, 264px);
+  flex-shrink: 0;
+  flex-direction: column;
+  background-color: color-mix(in srgb, var(--color-canvas) 42%, transparent);
+}
+
+/* ---- Orthogonal Layer 1: Dual-Rail Layout (Permanent 52px Icon Dock + Session Drawer) ---- */
+.app-sidebar.is-dual-rail {
+  flex-direction: row;
+  padding: var(--kiki-stage-gap) 0 var(--kiki-stage-gap) var(--kiki-stage-gap);
+  gap: 8px;
+}
+.app-sidebar.is-dual-rail[data-sidebar-collapsed='true'] {
+  padding: var(--kiki-stage-gap) 4px;
+  gap: 0;
+}
+.nova-icon-dock {
+  width: 48px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 8px;
+  border-radius: var(--kiki-sheet-radius);
+  background: var(--surface-sidebar-bg, var(--color-paper));
+  -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+  backdrop-filter: var(--surface-sheet-blur, none);
+  box-shadow: var(--kiki-sheet-shadow);
+}
+.nova-session-drawer {
+  border-radius: var(--kiki-sheet-radius);
+  background: var(--surface-sidebar-bg, var(--color-paper));
+  -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+  backdrop-filter: var(--surface-sheet-blur, none);
+  box-shadow: var(--kiki-sheet-shadow);
+  overflow: hidden;
+}
+.nova-dock-logo {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1.5px dashed color-mix(in srgb, var(--color-accent) 48%, var(--color-hairline-strong));
+  background: color-mix(in srgb, var(--color-accent-soft) 55%, var(--color-panel));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-control);
+  transition: transform var(--kiki-motion-instant) ease-out, border-color var(--kiki-motion-quick) ease-out;
+}
+.nova-dock-logo:hover {
+  border-color: var(--color-accent);
+}
+.nova-dock-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-faint);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--kiki-motion-quick) ease-out,
+    color var(--kiki-motion-quick) ease-out,
+    box-shadow var(--kiki-motion-quick) ease-out,
+    transform var(--kiki-motion-instant) ease-out;
+}
+.nova-dock-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  color: var(--color-ink);
+}
+.nova-dock-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.nova-dock-btn.is-active {
+  background-color: var(--color-selected);
+  color: var(--color-selected-ink);
+  box-shadow: var(--shadow-control);
+}
+.nova-dock-btn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-selected-ink);
+  outline-offset: 1px;
+}
+
+/* ---- Orthogonal Layer 1: Floating Three-Island Layout ---- */
+@media (min-width: 960px) {
+  :root[data-layout='floating'] .app-sidebar {
+    height: calc(100% - var(--kiki-stage-gap) * 2);
+    margin: var(--kiki-stage-gap) 0 var(--kiki-stage-gap) var(--kiki-stage-gap);
+    border-radius: var(--kiki-sheet-radius);
+    background: var(--surface-sidebar-bg, var(--color-paper));
+    -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+    backdrop-filter: var(--surface-sheet-blur, none);
+    box-shadow: var(--kiki-sheet-shadow);
+    overflow: hidden;
+  }
+  :root[data-layout='floating'] .app-stage,
+  :root[data-layout='dual-rail'] .app-stage {
+    padding-left: var(--kiki-stage-gap);
+  }
+}
+
+/* Quiet / Tinted / Solid New Session CTA driven by orthogonal data-button-style */
+.nova-new-session-btn {
+  background-color: var(--btn-new-bg);
+  color: var(--btn-new-fg);
+  border: 1px solid var(--btn-new-border);
+  box-shadow: var(--btn-new-shadow);
+  cursor: pointer;
+  transition:
+    background-color var(--kiki-motion-quick) ease-out,
+    border-color var(--kiki-motion-quick) ease-out,
+    box-shadow var(--kiki-motion-quick) ease-out,
+    transform var(--kiki-motion-instant) ease-out;
+}
+.nova-new-session-btn:hover {
+  background-color: var(--btn-new-bg-hover);
+}
+.nova-new-session-btn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-selected-ink);
+  outline-offset: 2px;
+}
+.nova-new-session-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background-color: var(--btn-new-icon-bg);
+  color: var(--btn-new-icon-fg);
+  flex-shrink: 0;
+}
+
+/* Composer send button driven by data-button-style */
+.nova-send-btn {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border: 1px solid var(--btn-primary-border);
+  box-shadow: var(--btn-primary-shadow);
+}
+.nova-send-btn:hover:not(:disabled) {
+  background-color: var(--btn-primary-bg-hover);
+}
+.nova-send-btn:disabled {
+  background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  color: var(--color-ink-faint);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Hero starter chips */
+.nova-starter-chip {
+  background: var(--surface-chrome-translucent, var(--color-panel));
+  border: 1px solid var(--color-hairline-strong);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  transition:
+    background-color var(--kiki-motion-quick) ease-out,
+    border-color var(--kiki-motion-quick) ease-out,
+    color var(--kiki-motion-quick) ease-out,
+    box-shadow var(--kiki-motion-quick) ease-out;
+}
+.nova-starter-chip:hover {
+  background: var(--color-panel);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-hairline-strong));
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Live mini preview inside Settings -> Appearance */
+.nova-preview-stage {
+  background-color: var(--color-canvas);
+}
+.nova-preview-ambient {
+  opacity: var(--ambient-opacity, 0.76);
+  background:
+    radial-gradient(75% 85% at 8% 0%, var(--ambient-a, transparent) 0%, transparent 66%),
+    radial-gradient(70% 80% at 94% 6%, var(--ambient-b, transparent) 0%, transparent 66%),
+    radial-gradient(75% 75% at 50% 100%, var(--ambient-c, transparent) 0%, transparent 68%);
+}
+.nova-preview-pane {
+  background: var(--surface-sheet-bg, var(--color-paper));
+  -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+  backdrop-filter: var(--surface-sheet-blur, none);
+  box-shadow: var(--kiki-sheet-shadow);
+}
+
+/* ---- stage: the canvas-side frame that holds the raised sheets ----
+ * Desktop: the main column is inset from the window edge by the stage gap
+ * (the sidebar supplies its own inner padding on the left), and every pane —
+ * the page sheet, or the conversation / preview / inspector panes — floats on
+ * the canvas as its own rounded sheet. Below md the sidebar is a drawer, so
+ * the stage collapses to an edge-to-edge single sheet. */
+.app-stage {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--kiki-stage-gap) var(--kiki-stage-gap) var(--kiki-stage-gap) 0;
+}
+
+/* Connection / restart banners ride the stage above the sheet as quiet
+ * rounded strips instead of full-bleed ruled bars. */
+.app-stage > [data-app-banner],
+.app-stage > [role='status'] {
+  border: none;
+  border-radius: 10px;
+}
+
+.app-sheet {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--kiki-sheet-radius);
+  background: var(--surface-sheet-bg, var(--color-paper));
+  -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+  backdrop-filter: var(--surface-sheet-blur, none);
+  box-shadow: var(--kiki-sheet-shadow);
+}
+
+/* The active conversation route splits into its own sheets (conversation,
+ * preview, inspector), so the wrapper steps aside and lets the row carry the
+ * gaps; Hero stays a single unified sheet. */
+.app-sheet:has(> .artifact-host > .artifact-main > .conversation-shell:not([hidden]):not([data-phase='hero'])) {
+  overflow: visible;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .app-stage {
+    padding: 0;
+    gap: 0;
+  }
+  .app-stage > [data-app-banner],
+  .app-stage > [role='status'] {
+    border-radius: 0;
+  }
+  .app-sheet,
+  .app-sheet:has(> .artifact-host > .artifact-main > .conversation-shell:not([hidden]):not([data-phase='hero'])) {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* Only the desktop flex panel exposes the resize grab handle; the mobile
+ * fixed drawer owns the viewport edge and keeps its natural width. The strip
+ * straddles the boundary: 12px wide, centered on the hairline so the pointer
+ * can grab from either side (the ::after keeps the visual rail 2px). */
+.app-sidebar__resizer {
+  position: absolute;
+  right: -6px;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.app-sidebar__resizer::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: transparent;
+}
+
+.app-sidebar__resizer:hover::after,
+.app-sidebar__resizer[data-dragging='true']::after {
+  background-color: color-mix(in srgb, var(--color-selected-ink) 45%, transparent);
+}
+
+/* While any pane handle is being dragged: global col-resize cursor and no
+ * text selection under the pointer (body[data-pane-resizing]). */
+body[data-pane-resizing='true'] {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Wrapper around the rail + its grab strip: the aside is a scroll container
+ * (`overflow: hidden` inline), so the strip must live in a sibling rather
+ * than inside the clipped aside. The shell carries no width of its own —
+ * the aside keeps --kiki-rail-width. */
+.app-rail-shell {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+}
+
+.app-rail {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: var(--kiki-rail-width, 300px);
+  flex-shrink: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: var(--surface-rail-bg, var(--color-panel));
+  /* Keep scrolling containers blur-free (R3 GPU guard); shell applies frosted blur below. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* The inspector's scroller (data-agent-panel-scroll) owns the gutter so
+   * its sticky heading can run edge to edge. */
+  padding: 0;
+}
+
+/* Desktop: the inspector is its own sheet beside the conversation, split
+ * from it by the stage gap instead of a rule. */
+@media (min-width: 1024px) {
+  .app-rail-shell {
+    border-radius: var(--kiki-sheet-radius);
+    -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+    backdrop-filter: var(--surface-sheet-blur, none);
+  }
+  .app-rail {
+    border-radius: var(--kiki-sheet-radius);
+    box-shadow: var(--kiki-sheet-shadow);
+  }
+}
+
+/* The rail's aside is a scroll container (`overflow: hidden` inline), so a
+ * straddling strip would be clipped if it lived inside. The handle lives in
+ * .app-rail-shell (sibling of the aside) and fills the stage gap to its left,
+ * so it can be grabbed from the conversation side too; the 2px hover line
+ * sits centered in that gap. */
+.app-rail__resizer {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.app-rail__resizer::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: transparent;
+}
+
+.app-rail__resizer:hover::after,
+.app-rail__resizer[data-dragging='true']::after {
+  background-color: color-mix(in srgb, var(--color-selected-ink) 45%, transparent);
+}
+
+/* Scroll chaining containment for the page-level scrollers: when the
+ * transcript, a settings pane, a sidebar list, or a rail reaches its end, the
+ * gesture must not leak to the scroller behind it (the "scrolls past the
+ * floor" symptom). Nested bounded lists inside the rail contain as well. */
+[data-transcript-scroll],
+[data-settings-scroll],
+[data-session-list],
+[data-search-results],
+[data-agent-panel-scroll],
+[data-tasks-scroll],
+[data-subagent-scroll],
+.app-rail,
+.conversation-rail-slot > .app-rail-shell,
+.conversation-shell[data-phase='hero'] .conversation-middle {
+  overscroll-behavior-y: contain;
+}
+
+.nova-settings-pane {
+  background: color-mix(in srgb, var(--color-well) 52%, var(--color-canvas));
+}
+
+.nova-settings-topic-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.nova-settings-topic-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.nova-settings-topic-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.nova-settings-card {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-hairline-strong) 72%, transparent);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 767px) {
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 40;
+    /* Fixed boxes resolve % heights against the layout viewport, which a
+     * phone keyboard never shrinks — follow the visual viewport mirror. */
+    height: var(--kiki-visual-height, 100%);
+    max-width: calc(100vw - 3rem);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateX(-100%);
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .app-sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--kiki-sheet-shadow), 12px 0 40px -16px rgb(var(--kiki-shadow-ink) / 0.4);
+  }
+}
+
+/* On a phone the session list is a full-screen layer, not a peeking drawer:
+ * the conversation returns with one ✕ or one back, and the thumb never aims
+ * at a 3rem sliver of the previous screen. */
+@media (max-width: 639px) {
+  .app-sidebar {
+    width: 100%;
+    max-width: none;
+  }
+  .app-sidebar.open {
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-rail-shell,
+  .app-rail {
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 30;
+    height: var(--kiki-visual-height, 100%);
+    max-width: calc(100vw - 3rem);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateX(100%);
+    transition: transform 200ms ease-out;
+  }
+  .app-rail.open,
+  .app-rail-shell:has(> .app-rail.open) {
+    transform: translateX(0);
+  }
+  /* The drawer floats over the stage: the sheet ring carries the edge (a cast
+   * shadow alone is invisible on the dark ground), the deep shadow the lift. */
+  .app-rail.open {
+    box-shadow: var(--kiki-sheet-shadow), -12px 0 40px -16px rgb(var(--kiki-shadow-ink) / 0.4);
+  }
+}
+
+/* Phone: the inspector is a full-screen layer too, matching the session list. */
+@media (max-width: 639px) {
+  .app-rail-shell,
+  .app-rail {
+    width: 100%;
+    max-width: none;
+  }
+  .app-rail.open {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-rail-shell,
+  .app-rail {
+    transition: none;
+  }
+}
+
+/* Backdrop for mobile drawers/overlays. */
+.app-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background-color: rgb(var(--kiki-shadow-ink) / 0.22);
+}
+
+/* ---- interactive rows ----
+ * One rule for every list row you can open: the sidebar's sessions and nav,
+ * the settings nav, the inspector's agent roster. Each state has one signal,
+ * and none of them moves or covers the row's content:
+ *   hover / peek    a light ink wash, nothing else.
+ *   selected        (aria-current) a paper sheet lifted off its ground (paper
+ *                   + sheet shadow, no colour block, no side mark).
+ *   focus-visible   an ink-blue ring (--focus-ring-width) drawn inside the
+ *                   row, so a scrolling list never crops it.
+ * A row that can be selected keeps at least 8px of left padding. Inspector
+ * peek (hovering an agent's card or pane) uses the hover wash, without
+ * retargeting the rail. */
+.row-interactive {
+  position: relative;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .row-interactive {
+    transition: background-color var(--kiki-motion-quick) ease-out, color var(--kiki-motion-quick) ease-out;
+  }
+}
+@media (hover: hover) {
+  .row-interactive:not([aria-current]):not([data-selected='true']):hover {
+    background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  }
+}
+.row-interactive[data-agent-peek]:not([aria-current]):not([data-selected='true']) {
+  background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+/* Selected is a sheet of paper lifted off the ground it sits on — the same
+ * vocabulary as every raised pane — never a colour block and never a stripe.
+ * The lift alone says "you are here"; a heavier title weight on the row
+ * carries it for anyone who cannot see the shadow. Forced-colors mode, where
+ * shadows vanish, gets a system-colour edge instead. */
+.row-interactive[aria-current],
+.row-interactive[data-selected='true'] {
+  background-color: var(--color-paper);
+  box-shadow: var(--kiki-sheet-shadow);
+}
+.row-interactive:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-selected-ink);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+@media (forced-colors: active) {
+  .row-interactive[aria-current],
+  .row-interactive[data-selected='true'] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .row-interactive[aria-current]:focus-visible,
+  .row-interactive[data-selected='true']:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+/* ---- inspector page turn ----
+ * Switching the inspector to another agent: the body page rises into place
+ * once. The motion tokens collapse under reduced motion, so it is instant. */
+@keyframes kiki-rail-page {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--kiki-motion-distance) * 1.5));
+  }
+}
+.rail-page {
+  animation: kiki-rail-page var(--kiki-motion-base) var(--kiki-ease-out) both;
+}
+
+/* Background-task Stop: shown while the row is hovered or holds focus, so
+ * the list reads as work, not as a column of buttons. Touch keeps it. */
+@media (hover: hover) {
+  .rail-task-row .rail-task-stop {
+    opacity: 0;
+  }
+  .rail-task-row:hover .rail-task-stop,
+  .rail-task-row:focus-within .rail-task-stop {
+    opacity: 1;
+  }
+}
+
+/* ---- conversation shell (/new + /s/:id layout route) ---- */
+/* One width axis for the whole conversation column: the transcript content
+ * column, the composer card, and the dock cards (queue strip) all read
+ * --kiki-chat-content-width (the historical 760px shared cap), and no row
+ * inside the transcript sets a narrower measure of its own. Declared on
+ * the shell root because the transcript and the composer seat are sibling
+ * subtrees; every consumer carries a `760px` fallback so the width stays
+ * sane on any surface rendered outside the shell. */
+.conversation-shell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-paper);
+}
+
+.conversation-row {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.conversation-center {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Inside the stage the shell itself is transparent canvas; the conversation
+ * column, the preview workspace and the inspector each become a sheet, split
+ * by the stage gap. The column keeps its paper ground so the seat's fade
+ * mask still resolves against the surface it sits on. */
+.app-sheet .artifact-main > .conversation-shell {
+  background: transparent;
+}
+
+@media (min-width: 768px) {
+  .app-sheet .artifact-main > .conversation-shell:not([data-phase='hero']) .conversation-row {
+    gap: var(--kiki-stage-gap);
+  }
+  .app-sheet .artifact-main > .conversation-shell:not([data-phase='hero']) .conversation-center {
+    overflow: hidden;
+    border-radius: var(--kiki-sheet-radius);
+    background: var(--surface-sheet-bg, var(--color-paper));
+    -webkit-backdrop-filter: var(--surface-sheet-blur, none);
+    backdrop-filter: var(--surface-sheet-blur, none);
+    box-shadow: var(--kiki-sheet-shadow);
+  }
+}
+
+.conversation-header-band {
+  background-color: var(--surface-chrome-translucent);
+  -webkit-backdrop-filter: var(--backdrop-chrome-blur);
+  backdrop-filter: var(--backdrop-chrome-blur);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .conversation-header-slot:has(> .conversation-header-band),
+  .conversation-header-band {
+    background-color: var(--color-panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.nova-user-message {
+  justify-content: flex-end;
+}
+
+.nova-user-meta {
+  min-width: 0;
+  max-width: 38%;
+  flex-shrink: 1;
+  white-space: normal;
+}
+
+.nova-user-meta time {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow-wrap: anywhere;
+}
+
+.nova-user-meta button {
+  flex-shrink: 0;
+}
+
+.nova-user-message .nova-message-body {
+  max-width: 70%;
+  overflow-wrap: anywhere;
+}
+
+.conversation-header-slot:empty,
+.conversation-dock-slot:empty,
+.conversation-herofooter-slot:empty,
+.conversation-footer-slot:empty,
+.conversation-preview-slot:empty,
+.conversation-rail-slot:empty {
+  display: none;
+}
+
+/* The preview workspace docks as a plain flex child of the row (its slot
+ * carries no box of its own); below lg it becomes a fixed right drawer like
+ * .app-rail. */
+.conversation-preview-slot {
+  display: contents;
+}
+
+/* Preview-pane descendant :has() rules removed: NOVA does not render Kiki's
+ * preview pane, and attaching descendant :has() observers to html /
+ * .conversation-shell / .conversation-row invalidates style across the whole
+ * conversation subtree on every streaming DOM update. */
+
+.preview-workspace {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-shrink: 0;
+  flex-direction: column;
+  background-color: var(--color-panel);
+}
+
+/* Desktop: a sheet of its own. It is the pane that yields first when the row
+ * runs out of room — it shrinks from its stored width toward the 320px floor
+ * before the conversation column drops under its reading minimum. */
+@media (min-width: 1024px) {
+  .preview-workspace:not(.preview-workspace--overlay) {
+    flex-shrink: 3;
+    min-width: 320px;
+    overflow: hidden;
+    border-radius: var(--kiki-sheet-radius);
+    box-shadow: var(--kiki-sheet-shadow);
+  }
+  /* The sheet clips its corners, so the grab strip lives on its inner edge. */
+  .preview-workspace:not(.preview-workspace--overlay) > .preview-workspace__resizer {
+    left: 0;
+    width: 8px;
+  }
+  .preview-workspace:not(.preview-workspace--overlay) > .preview-workspace__resizer::after {
+    left: 0;
+  }
+  /* The temporary cockpit width yields at the slot as well as the aside,
+   * keeping the conversation and its input inside the window. */
+  .conversation-rail-slot:has([data-rail-mode-active='cockpit']) {
+    min-width: 240px;
+  }
+  /* The inspector yields second, down to its own 240px floor. */
+  .app-sheet .artifact-main > .conversation-shell .app-rail-shell {
+    flex-shrink: 1;
+    min-width: 240px;
+  }
+  .app-sheet .artifact-main > .conversation-shell .app-rail {
+    flex-shrink: 1;
+    max-width: 100%;
+  }
+  .app-sheet .artifact-main > .conversation-shell .conversation-center {
+    min-width: 420px;
+  }
+  .app-sheet .artifact-main > .conversation-shell .conversation-row {
+    position: relative;
+  }
+}
+
+@media (min-width: 1360px) {
+  .app-sheet .artifact-main > .conversation-shell .conversation-center {
+    min-width: 480px;
+  }
+}
+
+/* 1360–1679px keeps a docked preview and the inspector side by side. The
+ * preview yields width first and the inspector second, so the conversation
+ * keeps its reading minimum and the preview toolbar and body stay reachable.
+ * Fullscreen still lifts the inspector below the preview header. */
+
+/* Room for the preview, between md and 1360px. Sidebar + conversation +
+ * preview + inspector cannot all dock at a readable width, so an open docked
+ * preview takes the room it needs instead of anything floating over it:
+ *   - the inspector steps aside (it comes back when the preview closes);
+ *   - the sidebar folds away (its own open/closed choice is untouched, so it
+ *     returns as it was when the preview closes). Opening it by hand while
+ *     the preview is open lays it over the page, over a scrim that closes it
+ *     on click (App renders the scrim).
+ * Priority: preview first, then the conversation, then the inspector. */
+@media (min-width: 768px) {
+  [data-sidebar-scrim='preview'] {
+    display: none;
+  }
+}
+
+@keyframes kiki-sidebar-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .app-sidebar.open {
+    animation: none;
+  }
+}
+
+.preview-workspace__resizer {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.preview-workspace__resizer::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 1px;
+  background-color: transparent;
+}
+
+.preview-workspace__resizer:hover::after,
+.preview-workspace__resizer[data-dragging='true']::after {
+  background-color: color-mix(in srgb, var(--color-selected-ink) 45%, transparent);
+}
+
+@media (max-width: 1023px) {
+  .preview-workspace {
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 30;
+    height: var(--kiki-visual-height, 100%);
+    max-width: 94vw;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: -16px 0 48px -24px rgb(var(--kiki-shadow-ink) / 0.4);
+  }
+}
+
+/* Bare-provider fallback (unit tests / static pages without the shell). */
+.preview-workspace--overlay {
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 30;
+  max-width: 94vw;
+  box-shadow: -16px 0 48px -24px rgb(var(--kiki-shadow-ink) / 0.4);
+}
+
+/* Phone: the preview covers the whole screen — a 94vw code viewer with a sliver
+ * of transcript behind it helps nobody. */
+@media (max-width: 639px) {
+  .preview-workspace,
+  .preview-workspace--overlay {
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+  }
+}
+
+/* CodeMirror fills the tab panel's flex height. */
+.preview-workspace .cm-editor {
+  height: 100%;
+}
+
+/* CodeMirror sets the mono family on plain divs, outside preflight's
+ * code/pre and the `font-mono` utility: same no-ligature rule as the token. */
+.cm-editor {
+  font-feature-settings: var(--font-mono--font-feature-settings);
+}
+
+.conversation-middle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Active: the outlet (transcript with its own stick-to-bottom scroller) fills
+ * the middle; the seat docks below it. */
+.conversation-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.conversation-seat {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+/* Toast anchor (Toasts.tsx): a zero-height line inset to the column's
+ * gutters, so the stack rises from the conversation column's lower-right
+ * corner and never reaches the rail beside it. Docked (active/settling), it
+ * rides in the seat 8px above the composer card: the seat's 36px fade band is
+ * its top padding, hence the -28px, and the tray lives inside the card, so an
+ * open tray pushes the stack up with it instead of being covered. In the hero
+ * the column's own bottom edge is the corner. Kept visible while a settling
+ * seat is hidden, so a toast raised during a load still shows. */
+.toast-anchor {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 8;
+  height: 0;
+  pointer-events: none;
+  visibility: visible;
+}
+.conversation-seat > .toast-anchor {
+  bottom: calc(100% - 28px);
+}
+/* The transcript's jump-to-latest pill sits in that same band (16px above
+ * the transcript's bottom, which is 36px into the seat); while it shows, the
+ * stack rises 8px clear of its 32px height so a narrow column never stacks
+ * the two. */
+.conversation-middle[data-has-jump] > .conversation-seat > .toast-anchor {
+  bottom: calc(100% + 20px);
+}
+
+/* The composer card: volume from a layered shadow and a faint ink ring, not a
+ * hard border. Focus deepens the ring; dark swaps the drop for a near-black
+ * shadow plus a light hairline ring so the card still lifts off the paper. */
+.composer-card {
+  box-shadow:
+    var(--shadow-rim-top),
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 1px 2px rgb(var(--kiki-shadow-ink) / 0.05),
+    0 12px 32px -16px rgb(var(--kiki-shadow-ink) / 0.24);
+}
+.composer-card:has(textarea:focus-visible) {
+  box-shadow:
+    var(--shadow-rim-top),
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 18%, transparent),
+    0 1px 2px rgb(var(--kiki-shadow-ink) / 0.05),
+    0 14px 36px -16px rgb(var(--kiki-shadow-ink) / 0.28);
+}
+[data-theme='dark'] .composer-card {
+  box-shadow:
+    0 0 0 1px rgb(239 232 220 / 0.075),
+    inset 0 1px 0 rgb(239 232 220 / 0.035),
+    0 16px 40px -18px rgb(0 0 0 / 0.75);
+}
+[data-theme='dark'] .composer-card:has(textarea:focus-visible) {
+  box-shadow:
+    0 0 0 1px rgb(239 232 220 / 0.16),
+    inset 0 1px 0 rgb(239 232 220 / 0.035),
+    0 16px 40px -18px rgb(0 0 0 / 0.75);
+}
+
+/* Composer stack (ComposerHeader.tsx): the goal and the queue as sheets
+ * tucked behind the composer card's top edge — each one a little narrower
+ * than the one in front, its bottom hidden under the card. The goal sheet
+ * (warm accent-soft wash) sits furthest back; the queue sheet (panel, faint
+ * ring) sits nearest the card. Details open above the stack. */
+.composer-header {
+  container-type: inline-size;
+}
+.composer-header-row {
+  display: flex;
+  flex-direction: column;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.composer-header-sheet {
+  position: relative;
+  display: flex;
+  min-height: 38px;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  margin: 0 16px -10px;
+  padding: 0 6px 10px 4px;
+  border-radius: 12px 12px 0 0;
+  background-color: var(--color-panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  animation: kiki-sheet-in var(--kiki-motion-base) var(--kiki-ease-out);
+}
+.composer-header-sheet + .composer-header-sheet {
+  margin-top: 0;
+}
+/* The sheet further back is narrower, so the stack reads as depth. */
+.composer-header-goal:not(:only-child) {
+  margin-inline: 28px;
+}
+/* The goal sheet is tinted with ink, not accent.
+   Accent-soft is the palette's alert wash — the family the "everything is
+   permitted" warning and a blocked goal use — so an ordinary running goal read
+   as something needing attention, which it is not. A goal is work in progress
+   and says so through its mark and its status word; the sheet itself only has
+   to read as the sheet tucked above the queue. Blocked and failed keep their own
+   semantics in the word and the mark, which is where a reader looks for them. */
+.composer-header-goal {
+  background-color: color-mix(in srgb, var(--color-ink) 5%, var(--color-panel));
+}
+/* Slivers: the queued prompts after the first, as thin edges behind it. */
+.composer-header-queue[data-slivers]::before,
+.composer-header-queue[data-slivers='2']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -5px;
+  height: 5px;
+  border-radius: 10px 10px 0 0;
+  background-color: color-mix(in srgb, var(--color-panel) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  pointer-events: none;
+}
+.composer-header-queue[data-slivers='2']::after {
+  left: 20px;
+  right: 20px;
+  top: -10px;
+}
+.composer-header-queue[data-slivers='2'] {
+  margin-top: 10px;
+}
+.composer-header-queue[data-slivers='1'] {
+  margin-top: 5px;
+}
+@keyframes kiki-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.composer-header-half {
+  display: flex;
+  min-height: 28px;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--color-ink-soft);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--kiki-motion-quick) var(--kiki-ease-out),
+    color var(--kiki-motion-quick) var(--kiki-ease-out);
+}
+.composer-header-half:hover {
+  background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  color: var(--color-ink);
+}
+.composer-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.composer-header-half:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-selected-ink);
+  outline-offset: 1px;
+}
+/* The open sheet: ink text and a soft inner ring on its label. */
+.composer-header-half[data-open] {
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+.composer-header-label {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+/* Narrow stacks drop the first prompt's inline actions (the detail has them). */
+@container (max-width: 30rem) {
+  .composer-header-queue .composer-header-actions {
+    display: none;
+  }
+  .composer-header-sheet {
+    margin-inline: 10px;
+  }
+  .composer-header-goal:not(:only-child) {
+    margin-inline: 20px;
+  }
+}
+
+/* The detail: an inset rounded panel that grows from the sheets upward (grid
+ * rows + a short rise), content a beat later; capped at 40vh with its own
+ * scroll. A faint ink wash on the card's own surface, no border. */
+.composer-header-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--kiki-motion-base) var(--kiki-ease-out),
+    visibility 0s linear var(--kiki-motion-base);
+}
+.composer-header-panel[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--kiki-motion-settle) var(--kiki-ease-out),
+    visibility 0s;
+}
+.composer-header-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.composer-header-scroll {
+  max-height: 40vh;
+  margin: 0 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 6px 4px;
+  border-radius: 12px;
+  background-color: var(--color-panel);
+  box-shadow: var(--kiki-sheet-shadow);
+  opacity: 0;
+  transform: translateY(var(--kiki-motion-distance));
+  transition:
+    opacity var(--kiki-motion-quick) var(--kiki-ease-out),
+    transform var(--kiki-motion-quick) var(--kiki-ease-out);
+}
+.composer-header-panel[data-open] .composer-header-scroll {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--kiki-motion-base) var(--kiki-ease-out) var(--kiki-motion-instant),
+    transform var(--kiki-motion-slow) var(--kiki-ease-out) var(--kiki-motion-instant);
+}
+
+/* Phone: the goal/queue detail is a bottom sheet — every queued prompt sits
+ * in the thumb's arc and the conversation behind dims. The panel stays fixed
+ * through the close collapse (data-header-panel lingers until the transition
+ * ends), so it never jumps back above the card mid-collapse. */
+.composer-header-backdrop {
+  display: none;
+}
+@media (max-width: 767px) {
+  .composer-header-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background-color: rgb(var(--kiki-shadow-ink) / 0.22);
+  }
+  .composer-header-panel[data-header-panel] {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+  }
+  .composer-header-panel[data-header-panel] .composer-header-scroll {
+    max-height: min(70vh, calc(var(--kiki-visual-height, 100vh) - 96px));
+    margin: 0;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--kiki-sheet-shadow), 0 -12px 40px -16px rgb(var(--kiki-shadow-ink) / 0.4);
+  }
+}
+
+/* A new queued prompt: the queue text fades in once (two identical keyframes
+ * so the next growth replays). Opacity only; reduced motion collapses it. */
+.composer-header-queue[data-bump='a'] .composer-header-label {
+  animation: kiki-header-bump-a var(--kiki-motion-slow) var(--kiki-ease-out);
+}
+.composer-header-queue[data-bump='b'] .composer-header-label {
+  animation: kiki-header-bump-b var(--kiki-motion-slow) var(--kiki-ease-out);
+}
+@keyframes kiki-header-bump-a {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+@keyframes kiki-header-bump-b {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+
+/* Context chips (ContextChips.tsx): the quote / annotation / image tiles of
+ * the composer tray and the sent bubble. Soft 10px tiles on a faint ink or
+ * warm wash, no borders — the same language as the header pills. */
+.context-chip-quote-mark {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(3px);
+  color: var(--color-ink-faint);
+}
+.context-image {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+  transition:
+    box-shadow var(--kiki-motion-quick) var(--kiki-ease-out),
+    transform var(--kiki-motion-quick) var(--kiki-ease-out);
+}
+button.context-image:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 18%, transparent),
+    0 6px 16px -8px rgb(var(--kiki-shadow-ink) / 0.4);
+  transform: translateY(-1px);
+}
+
+/* Row-end actions on a queue row: out of the layout at rest so the preview
+ * gets the width, back on hover / keyboard focus / an armed confirm. Touch
+ * screens have no hover, so a ⋯ toggle opens them instead. */
+.dock-reveal {
+  transition: opacity var(--kiki-motion-quick) var(--kiki-ease-out);
+}
+.dock-more {
+  display: none;
+}
+@media (hover: none) {
+  .dock-more {
+    display: inline-flex;
+  }
+  .dock-reveal:not([data-shown]) {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .dock-reveal:not([data-shown]) {
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+  li:hover > .dock-reveal,
+  li:focus-within > .dock-reveal {
+    width: auto;
+    overflow: visible;
+    opacity: 1;
+  }
+}
+
+/* The composer card's border carries the input's focus state; the global
+ * :focus-visible outline would draw a second box inside the card. */
+.conversation-seat textarea[data-composer]:focus-visible,
+[data-composer-variant] textarea[data-composer]:focus-visible,
+.composer-card textarea[data-room-input]:focus-visible {
+  outline: none;
+}
+/* The ＋ menu's search field: its rounded well carries the focus ring. */
+input[data-add-search]:focus-visible {
+  outline: none;
+}
+
+/* Active phase: the seat overlaps the transcript's bottom edge by a FIXED
+ * 36px fade band (the reference input mask — px stops, not %, so a growing draft only
+ * widens the solid region and the fade never stretches). The 0px stop is
+ * paper at zero alpha so the transcript fades into the page's own base.
+ * Transcript content carries 60px of bottom clearance (24 + this 36) so the
+ * last block always rests above the fade. */
+.conversation-shell[data-phase='active'] .conversation-seat,
+.conversation-shell[data-phase='settling'] .conversation-seat {
+  z-index: 7;
+  margin-top: -36px;
+  padding-top: 36px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-paper) 0%, transparent) 0px,
+    var(--color-paper) 36px
+  );
+}
+
+/* Phone: the seat's solid paper extends into the home-indicator strip so the
+ * composer card never docks against it. */
+@media (max-width: 767px) {
+  .conversation-shell[data-phase='active'] .conversation-seat {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Settling (cold /s/:id load, transcript still opening): keep the seat
+ * mounted but invisible so neither the hero nor the docked layout flashes
+ * before the phase lands. */
+.conversation-shell[data-phase='settling'] .conversation-seat {
+  visibility: hidden;
+}
+
+/* Hero phase (/new): the hero chrome + composer card are flex-centered as one
+ * stack inside the middle region, floated slightly above true center by the
+ * seat's bottom foot. Flex, NOT absolute+transform: a transform would make
+ * this box the containing block for position:fixed descendants (menus,
+ * dialogs), shrinking them. The middle region is the scroller here (short
+ * content never scrolls); overflow-x is stated `hidden` rather than left
+ * `visible` because a single-axis scroller computes the other axis to `auto`,
+ * and .hero-glow bleeds past the card by construction — that would put a
+ * horizontal scrollbar under every column narrower than the glow. The
+ * scrollbar gutter is reserved so toggling scrollability never nudges the
+ * card sideways. */
+.conversation-shell[data-phase='hero'] .conversation-middle {
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.conversation-shell[data-phase='hero'] .conversation-body {
+  flex: none;
+}
+
+.conversation-shell[data-phase='hero'] .conversation-seat {
+  /* Foot inside the centered box floats the stack a bit above true center. */
+  padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+}
+
+/* Warm glow centered on the hero input card: the card's resting center sits
+ * ~92px above the seat's content bottom (32px foot + half of the ~120px
+ * two-row card); width tracks the card (glow asset 1051 vs card 760) so the
+ * blur scales with it. z-index -1 keeps it behind the in-flow hero content
+ * inside the seat's stacking context. */
+.hero-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  z-index: -1;
+  width: min(calc(100% * 1051 / 760), 1051px);
+  aspect-ratio: 1051 / 468;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+
+/* Wordmark hover: the dot drifts inside a stationary hitbox (the reference fish
+ * pattern — hover detection never moves with the mark). The dot's resting
+ * -1px lift rides Tailwind's `translate` property, so the keyframes animate
+ * `transform` only (the two compose). The drift lands on the dot itself, not
+ * on the echo wrapper around it, so the typing nod (wrapper) and the drift
+ * (dot) stack instead of one replacing the other. A working dot keeps its
+ * breath in the first slot so hovering never restarts it. Reduced motion
+ * stops both through the `.kiki-wordmark-dot` / `.kiki-wordmark-echo` rules. */
+@keyframes kiki-hero-dot-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  35% {
+    transform: translate(-2px, -2px) scale(1.15);
+  }
+  70% {
+    transform: translate(2px, 1px) scale(0.95);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-wordmark:hover .kiki-wordmark-dot {
+    animation: kiki-hero-dot-drift 900ms ease-in-out;
+  }
+  .hero-wordmark:hover .kiki-wordmark-dot[data-life='working'] {
+    animation:
+      kiki-breath var(--kiki-motion-loop-breath) var(--kiki-ease-loop) infinite,
+      kiki-hero-dot-drift 900ms ease-in-out;
+  }
+}
+
+/* Hero workspace chip: transparent at rest; fill only on hover / open. */
+.hero-workspace-chip {
+  background: transparent;
+}
+
+.hero-workspace-chip:hover,
+.hero-workspace-chip[aria-expanded='true'] {
+  background: var(--color-panel);
+  border-color: var(--color-hairline);
+}
+
+/* ---- assistant markdown typography ---- */
+.kiki-md {
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+/* Assistant answers read as set prose: Newsreader for Latin at a reading
+ * size, with Chinese falling through to the UI sans faces (a Song face at
+ * this size reads thin and spotty on Windows) rather than the display
+ * stack's Song fallbacks. Code, tables and chrome inside keep their own
+ * families. Prose takes the full transcript column like every other row:
+ * the column (--kiki-chat-content-width) is the one measure, so answers,
+ * bubbles, activity rows and cards all end on the same right edge. */
+.kiki-prose,
+.thinking-row {
+  /* YaHei before Noto Sans SC: on Windows the system Noto SC is a variable
+   * font whose fallback instance renders visibly heavier than regular. */
+  --kiki-prose-font: var(--kiki-prose-user, 'Newsreader Variable', 'Newsreader', Georgia, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', serif);
+}
+.kiki-prose {
+  font-family: var(--kiki-prose-font);
+  font-optical-sizing: auto;
+  font-size: var(--nova-chat-font-size, 13.5px);
+  line-height: var(--nova-line-height, 1.5);
+  color: var(--color-ink);
+}
+.kiki-prose .kiki-md {
+  font-size: inherit;
+  line-height: inherit;
+}
+.kiki-prose-tail {
+  font-size: inherit;
+  line-height: inherit;
+}
+.kiki-prose :is(button, input, kbd, [data-row-actions]) {
+  font-family: var(--font-sans);
+}
+.kiki-md:not(.kiki-md--edges) > *:first-child {
+  margin-top: 0;
+}
+.kiki-md:not(.kiki-md--edges) > *:last-child {
+  margin-bottom: 0;
+}
+/* Streaming-prefix chunks (splitPrefixSegments in Transcript.tsx) render as
+ * sibling plain-block `.kiki-md--edges` wrappers with their natural edge
+ * margins PRESERVED: the wrappers are unstyled block boxes (no padding,
+ * border, or BFC), so the margins of adjacent chunks' edge blocks collapse
+ * through them exactly as they would between blocks of a single parsed
+ * document (CSS 2.1 margin collapsing — no fixed-gap approximation to
+ * maintain). This works because these typography rules are unlayered and
+ * therefore win over Streamdown's structural utilities (space-y / first-
+ * last-child edge zeroing) wherever an element has a kiki margin. */
+.kiki-md p {
+  margin: 0.55em 0;
+}
+.kiki-md h1,
+.kiki-md h2,
+.kiki-md h3,
+.kiki-md h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0.9em 0 0.35em;
+  line-height: 1.3;
+}
+.kiki-md h1 {
+  font-size: 1.3em;
+}
+.kiki-md h2 {
+  font-size: 1.18em;
+}
+.kiki-md h3 {
+  font-size: 1.06em;
+}
+.kiki-md h4 {
+  font-size: 1em;
+}
+.kiki-md ul,
+.kiki-md ol {
+  margin: 0.5em 0;
+  padding-left: 1.4em;
+}
+.kiki-md li {
+  margin: 0.18em 0;
+}
+.kiki-md li::marker {
+  color: var(--color-ink-faint);
+}
+.kiki-md code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  border-radius: 4px;
+  padding: 0.1em 0.32em;
+}
+.kiki-prose .kiki-md :not(pre) > code {
+  font-size: 0.8em;
+}
+.kiki-md pre {
+  background: var(--color-panel);
+  border: 1px solid var(--color-hairline);
+  border-radius: 10px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 0.6em 0;
+}
+.kiki-md pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.kiki-md a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-hairline-strong);
+  transition: color 150ms ease-out, text-decoration-color 150ms ease-out;
+}
+.kiki-md a:hover {
+  color: var(--color-selected-ink);
+  text-decoration-color: var(--color-selected-ink);
+}
+.kiki-md img {
+  max-width: 100%;
+  height: auto;
+}
+.kiki-md blockquote {
+  border-left: 2px solid var(--color-hairline-strong);
+  margin: 0.6em 0;
+  padding: 0.1em 0 0.1em 0.9em;
+  color: var(--color-ink-soft);
+}
+.kiki-md hr {
+  border: none;
+  border-top: 1px solid var(--color-hairline);
+  margin: 1em 0;
+}
+/* Tables: hairline rows, no vertical grid, no frame. Set in the UI sans so
+ * figures align and columns scan; Streamdown's wrapper chrome is flattened. */
+.kiki-md [data-streamdown='table-wrapper'] {
+  margin: 0.8em 0;
+  padding: 0;
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.kiki-md [data-streamdown='table-wrapper'] > div {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.kiki-md table {
+  border-collapse: collapse;
+  border: none;
+  margin: 0.6em 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.kiki-md [data-streamdown='table-wrapper'] table {
+  margin: 0;
+}
+.kiki-md thead {
+  background: transparent;
+}
+.kiki-md th,
+.kiki-md td {
+  border: none;
+  border-bottom: 1px solid var(--color-hairline);
+  padding: 6px 16px 6px 0;
+  text-align: left;
+  font-size: 13px;
+}
+.kiki-md th {
+  background: transparent;
+  border-bottom-color: var(--color-hairline-strong);
+  color: var(--color-ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kiki-md tr {
+  border: none;
+}
+.kiki-md tr:last-child td {
+  border-bottom: none;
+}
+.kiki-md strong {
+  font-weight: 650;
+}
+
+/* ---- code fence chrome (KikiCodeBlock wraps Streamdown's CodeBlock) ----
+ * One quiet surface: panel tone, a single hairline, no header bar. The
+ * language + copy strip floats in the top-right corner and appears on
+ * hover or keyboard focus (always on touch, where there is no hover). */
+.kiki-cb {
+  position: relative;
+  font-family: var(--font-mono);
+}
+.kiki-cb-tools {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.kiki-cb:hover .kiki-cb-tools,
+.kiki-cb:focus-within .kiki-cb-tools,
+.kiki-cb-tools[data-copied] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .kiki-cb-tools {
+    opacity: 1;
+  }
+}
+.kiki-cb [data-streamdown='code-block'] {
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+/* kiki draws the header/actions itself — suppress Streamdown's. */
+.kiki-cb [data-streamdown='code-block-header'],
+.kiki-cb [data-streamdown='code-block-actions'] {
+  display: none;
+}
+.kiki-cb-body pre,
+.kiki-cb-body code,
+.kiki-cb [data-streamdown='code-block-body'] pre {
+  background: transparent !important;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+/* Streamdown's highlighted body draws its own frame — kiki's chrome owns it. */
+.kiki-cb [data-streamdown='code-block-body'] {
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  padding: 10px 14px;
+}
+/* github-light token colors arrive as --shiki-light CSS vars; the dark slot
+ * exists only because the plugin requires two themes — never shown. */
+.kiki-cb .shiki,
+.kiki-cb .shiki span {
+  background-color: transparent !important;
+}
+
+/* ---- message display: streaming thinking-row sweep ----
+ * d·e·e·p·s·e·e·k-h·a·r·n·e·s·s's ReasoningRow scan (MIT), re-skinned to kiki's
+ * warm accent wash; gated off under prefers-reduced-motion. */
+.thinking-row {
+  position: relative;
+  font-family: var(--kiki-prose-font);
+  font-optical-sizing: auto;
+}
+/* Only the streaming sweep needs clipping; a settled row keeps the shared
+ * activity-row bleed, so its hover wash and right edge match its neighbours. */
+.thinking-row[data-streaming='true'] {
+  overflow: hidden;
+}
+.thinking-row[data-streaming='true']::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 300px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-accent-soft) 70%, transparent) 55%,
+    transparent 100%
+  );
+  animation: kiki-thinking-sweep 2.6s ease-out infinite;
+}
+@keyframes kiki-thinking-sweep {
+  0% {
+    left: -300px;
+  }
+  90%,
+  100% {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking-row[data-streaming='true']::after {
+    animation: none;
+  }
+}
+
+/* NOVA adaptation: independent width/height constraints, not global zoom.
+ * Keep Kiki surfaces and body typography; spend whitespace before content. */
+@media (max-width: 959px) {
+  .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(304px, calc(100vw - 40px));
+    max-width: none;
+    background-color: var(--color-canvas);
+    transform: translateX(-100%);
+    transition: transform 200ms ease-out;
+  }
+  .app-sidebar.is-dual-rail {
+    padding: 8px;
+    gap: 6px;
+  }
+  .app-sidebar.is-dual-rail[data-non-session='true'] {
+    width: 64px;
+  }
+  .app-sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--kiki-sheet-shadow), 12px 0 40px -16px rgb(var(--kiki-shadow-ink) / 0.4);
+  }
+  .app-stage { padding-left: var(--kiki-stage-gap); }
+}
+@media (max-height: 700px) {
+  :root { --kiki-stage-gap: 6px; }
+  .nova-header { height: 44px; }
+  [data-hero-chrome] { padding-bottom: 12px; }
+  [data-hero-chrome] .hero-wordmark { margin-bottom: 8px; }
+  .conversation-shell[data-phase='hero'] .conversation-middle { justify-content: safe center; }
+  .conversation-shell[data-phase='hero'] .conversation-seat { padding-bottom: 12px; }
+  [data-composer-root] { padding-bottom: 8px; }
+  textarea[data-composer] { min-height: 44px; max-height: min(150px, 24vh); }
+}
+@media (max-height: 540px) {
+  .nova-header { height: 40px; }
+  [data-hero-chrome] { padding-bottom: 8px; }
+  .conversation-shell[data-phase='hero'] .conversation-seat { padding-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar { transition: none; }
+}
+
+/* Reading preferences apply only to transcript prose, not tool cards or input. */
+.nova-timeline { display: flex; flex-direction: column; gap: var(--nova-message-gap, 12px); }
+.nova-timeline > * { margin-block: 0; }
+.nova-timeline-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nova-message-gap, 12px);
+  contain: layout style;
+}
+.nova-timeline-history > * {
+  margin-block: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+.nova-timeline-tail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nova-message-gap, 12px);
+  contain: layout style;
+}
+.nova-timeline-tail > * { margin-block: 0; }
+.nova-timeline .nova-process:not(:last-child) { margin-bottom: var(--nova-message-gap, 12px); }
+.nova-timeline .nova-message-body { line-height: var(--nova-line-height, 1.5); }
+.nova-markdown > * { margin-block: var(--nova-paragraph-gap, 6px); }
+.nova-markdown > :first-child { margin-top: 0; }
+.nova-markdown > :last-child { margin-bottom: 0; }
+.nova-markdown [data-streamdown="list-item"] { padding-block: calc(var(--nova-paragraph-gap, 6px) / 4); }
+
+/* NOVA wires Kiki's inspector sheet into the shared conversation rail slot. */
+.conversation-rail-slot { min-height: 0; }
+.conversation-rail-slot > .app-rail-shell { height: 100%; }
+.nova-rail-overlay { position: fixed; inset: 0 0 0 auto; z-index: 40; }
+.nova-rail-overlay > .app-rail-shell {
+  position: relative; inset: auto; transform: none;
+  width: auto; max-width: none; transition: none;
+}
+.nova-rail-overlay .app-rail {
+  position: relative; inset: auto; transform: none;
+  width: min(var(--kiki-rail-width, 300px), calc(100vw - 48px));
+  max-width: none; border-radius: 0;
+  box-shadow: -12px 0 40px -16px rgb(var(--kiki-shadow-ink) / 0.4);
+}
+.nova-rail-backdrop { z-index: 35; }
+[data-pane-dragging] .app-sidebar, [data-pane-dragging] .app-rail { transition: none; }
+[data-pane-resizer]:focus-visible::after, [data-pane-resizer][data-dragging]::after { opacity: 1; background: var(--color-accent); }
+
+/* Compact desktop controls; the brand lives in the sidebar below this bar. */
+.nova-desktop-chrome { position: relative; padding-top: 32px; }
+.nova-window-chrome {
+ position: absolute; inset: 0 0 auto; height: 32px; z-index: 100;
+ display: flex; align-items: stretch; color: var(--color-ink);
+ background: transparent; user-select: none;
+}
+.nova-window-drag { display: flex; align-items: center; flex: 1; min-width: 0; }
+.nova-window-controls { display: flex; flex-shrink: 0; }
+.nova-window-controls button {
+ display: flex; align-items: center; justify-content: center; width: 46px;
+ color: var(--color-ink-soft); cursor: default; transition: background-color 120ms;
+}
+.nova-window-controls button:hover { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+.nova-window-controls button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -4px; }
+.nova-window-controls .nova-window-close:hover { background: #c42b1c; color: white; }
+.nova-window-error { position: absolute; z-index: 101; top: 32px; right: 8px; max-width: 360px; padding: 12px; background: var(--color-panel); color: var(--color-danger); border: 1px solid var(--color-hairline); border-radius: 8px; }
+.nova-desktop-chrome .app-overlay-backdrop { top: 32px; }
+.nova-desktop-chrome .nova-rail-overlay { top: 32px; height: calc(100% - 32px); }
+@media (max-width: 959px) {
+ .nova-desktop-chrome .app-sidebar { top: 32px; height: calc(100% - 32px); }
+}
+
+/* ---- Compatibility button classes & AgentAvatar status ring (F5, F7) ----
+ * Placed inside @layer components so Tailwind utility overrides (`absolute`,
+ * `h-6 w-6`, `text-danger`, etc.) always win deterministically. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 2rem;
+    padding: 0 0.875rem;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--kiki-motion-quick, 160ms) ease-out,
+      border-color var(--kiki-motion-quick, 160ms) ease-out,
+      color var(--kiki-motion-quick, 160ms) ease-out,
+      box-shadow var(--kiki-motion-quick, 160ms) ease-out,
+      transform var(--kiki-motion-instant, 90ms) ease-out;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-border);
+    box-shadow: var(--btn-primary-shadow);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-primary-bg-hover);
+  }
+
+  .btn-secondary {
+    background-color: var(--btn-sec-bg);
+    color: var(--btn-sec-fg);
+    border-color: var(--btn-sec-border);
+    box-shadow: var(--btn-sec-shadow);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--btn-sec-bg-hover);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-ink-soft);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-hover);
+    color: var(--color-ink);
+  }
+
+  .btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-on-danger);
+    border-color: color-mix(in srgb, var(--color-danger) 70%, black);
+    box-shadow: var(--shadow-rim-top), 0 1px 2px rgb(var(--kiki-shadow-ink) / 0.14);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-danger) 88%, black);
+  }
+
+  /* NOTE: Intentionally omits `position` so callers like `btn-icon absolute right-1 top-1 h-6 w-6` work. */
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      background-color var(--kiki-motion-quick, 160ms) ease-out,
+      color var(--kiki-motion-quick, 160ms) ease-out,
+      transform var(--kiki-motion-instant, 90ms) ease-out;
+  }
+  .btn-icon:hover:not(:disabled) {
+    background-color: var(--color-hover);
+    color: var(--color-ink);
+  }
+  .btn-icon:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn-icon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@keyframes nova-avatar-ring-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.nova-avatar-ring-working {
+  animation: nova-avatar-ring-pulse var(--kiki-motion-loop-breath, 2400ms) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-avatar-ring-working {
+    animation: none;
+  }
+  .btn,
+  .btn-icon {
+    transition: none;
+  }
+}
+
+:root[data-kiki-motion='reduce'] .nova-avatar-ring-working {
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .btn,
+  .btn-icon,
+  .app-sheet,
+  .app-rail,
+  .composer-card {
+    border: 1px solid CanvasText;
+  }
+  [data-send],
+  [data-composer-root] button[aria-label='停止'] {
+    border: 1px solid ButtonText;
+  }
+  [data-send]:disabled,
+  [data-composer-root] button[aria-label='停止']:disabled {
+    border-color: GrayText;
+  }
+  [data-console-tab][aria-selected='true'],
+  [role='tab'][aria-selected='true'],
+  [role='radio'][aria-checked='true'],
+  [role='group'] > button[aria-pressed='true'] {
+    border: 1px solid Highlight;
+  }
+  [aria-current='page'],
+  [aria-current='location'] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}

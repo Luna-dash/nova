@@ -1,0 +1,16 @@
+[defaults] # 公共默认，单模型可覆盖
+context_window = 128000 # 上下文上限（token）
+max_tokens = 32768 # 单次输出上限（token）
+timeout = 5 # 连接超时（秒）
+read_timeout = 600 # 等待网络数据超时（秒）
+
+[models.gpt-sol]
+channel = "axonhub" # 渠道名称
+model_id = "gpt-6.1-sol" # 上游模型名称
+protocol = "oai_responses" # 调用协议
+reasoning = { options = ["medium", "high", "max"], default = "high" } # 思考等级及默认值
+
+[models.fastext]
+channel = "axonhub" # 渠道名称
+model_id = "fastext" # 上游模型名称
+protocol = "oai_chat" # 调用协议

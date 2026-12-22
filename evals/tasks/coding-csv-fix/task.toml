@@ -1,0 +1,9 @@
+id = "coding-csv-fix"
+category = "coding"
+tags = ["smoke", "bugfix", "tests"]
+max_steps = 120
+timeout = 900
+description = "复用 2026-11-08 日常验收：修复订单汇总并补回归测试（隐藏用例判分）。"
+prompt = """请修复这个小项目的 CSV 订单金额汇总，并补回归测试。先检查现有文件和复现测试失败，再做最小修复。
+约定：保留 summarize_csv(path) 接口；CSV 列为 order_id,customer,amount,status。只汇总 status=paid 的行；订单号在所有 paid 行中全局去重，以第一次出现的 paid 行为准；非 paid 行直接忽略。金额使用十进制精确计算，先按每笔 ROUND_HALF_UP 舍入到分，再汇总。返回 customer 到固定两位小数字符串的字典。不合法、非有限或负数的 paid 金额必须 ValueError，缺少必需列也必须 ValueError。空表（仅表头）返回空字典。命令行 python sales.py orders.csv 输出 JSON，样例应为 {"Alice":"0.30","Bob":"2.35"}。
+使用标准库即可，不要安装依赖、不联网、不提交Git，不改工作区以外的文件。请补充覆盖重复单、取消单、舍入、非法金额、缺列和空表的测试，实际运行测试和命令行后给出改动及验证结果。"""

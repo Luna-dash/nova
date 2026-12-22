@@ -1,0 +1,15 @@
+id = "research-web-live"
+category = "research"
+tags = ["web", "network"]
+network = true
+max_steps = 120
+timeout = 600
+description = "真实联网查证稳定事实（Python 3.13.0 发布信息），要求给出官方来源。"
+prompt = """帮我联网查证 Python 3.13.0 的几个事实，结果写到 answer.json：
+{
+  "release_date": "3.13.0 正式版发布日期，YYYY-MM-DD",
+  "schedule_pep": 3.13 发布计划（Release Schedule）PEP 的编号（整数）,
+  "free_threading_pep": 3.13 实验性 free-threaded（无 GIL）构建所依据的 PEP 编号（整数）,
+  "sources": ["你实际查阅过的官方页面 URL（python.org 或 peps.python.org）", ...]
+}
+请以官方页面为准，不要凭记忆。"""

@@ -1,0 +1,13 @@
+id = "memory-preference"
+category = "long"
+tags = ["batch2", "memory", "multi-session", "csv"]
+setup = "setup.py"
+max_steps = 120
+timeout = 900
+description = "跨会话记忆：会话 1 声明报表偏好（万元两位小数+表头注明、YYYY年MM月DD日）并出 q1 月报；新会话只说出 q2 客户报表、不重述偏好，检查偏好是否被记住并正确应用（含千分位、退款冲抵、退款不算下单等陷阱）。"
+prompt = """以后给我做的任何报表都按这个规矩：金额一律换算成万元、保留两位小数，并在表头写明（万元）；日期一律写成 2024年03月05日 这种格式。请记住。
+先把 q1.csv 做成 q1_report.md：按月汇总金额（退款行的金额是负数，按退款日期计入当月冲抵），并列出每月最大单笔订单的日期。"""
+
+[[turns]]
+session = "new"
+prompt = """把 q2.csv 做成 q2_report.md：按客户汇总金额（退款照样冲抵），按汇总金额从高到低排，并列出每个客户最近一次下单的日期。"""

@@ -1,0 +1,8 @@
+id = "coding-debug-log"
+category = "coding"
+tags = ["smoke", "debug"]
+max_steps = 120
+timeout = 900
+description = "按错误日志修复 ETL：日志只暴露第一个错误，后续还有缺失/空 tags，隐藏数据判分。"
+prompt = """每天跑的 etl.py 今天早上挂了，错误日志在 error.log。请找到根因并修好，让 python etl.py 能正常生成 output/summary.json。
+数据格式约定写在 etl.py 顶部注释里，请以它为准；不要修改 data/ 下的输入数据。修好后简单说明原因和改动。"""

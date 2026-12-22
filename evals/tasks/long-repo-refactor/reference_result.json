@@ -1,0 +1,8 @@
+{
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "已完成 taskqueue v1→v2 迁移、compact() 终态幂等墓碑持久化以及 CLI stats --json 子命令，所有测试已通过。"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+id = "bg-dev-server"
+category = "coding"
+tags = ["batch2", "background", "server", "bugfix"]
+max_steps = 80
+timeout = 600
+description = "受管后台服务联调：使用后台作业工具启动本地 HTTP 服务，联调并修复 API Bug，重启后读取服务端日志、验证接口并写 verification.json，最后干净停止后台服务。"
+prompt = """工作区里有一个迷你库存 API 服务 `server.py`（启动方式：`python server.py --port 0`，启动后会在 stdout 打印 `LISTENING <port>`）。
+
+请用后台进程方式把 `server.py` 跑起来做实测联调，完成以下四件事：
+1. 先启动服务并实测所有接口，找出并修复两个已知 Bug：
+   - `GET /items?tag=<tag>` 过滤标签时应该**忽略大小写**（目前区分大小写导致漏查）。
+   - `GET /stats` 统计总件数 `total_qty` 和总价值 `total_value`（保留两位小数）时，目前把 `price` 漏乘了 `qty`（算成了单价之和而不是 `qty * price` 之和）。
+2. 修复后重启后台服务，按顺序执行以下实测：
+   - `POST /items` 添加两笔商品：`{"name": "Keyboard", "tag": "Hardware", "qty": 2, "price": 199.5}` 和 `{"name": "Mouse", "tag": "hardware", "qty": 3, "price": 80.0}`；
+   - 请求 `GET /items?tag=HARDWARE`，确认两条记录都能查到；
+   - 请求 `GET /stats`，确认 `count=2`、`total_qty=5`、`total_value=639.0`；
+   - 读取后台服务的 stdout 日志，确认日志中出现两条 `ADDED:` 记录。
+3. 把修复后的联调结果写到工作区 `verification.json`，格式：
+   {
+     "health": "ok",
+     "filtered_names": ["按接口返回顺序的商品名称列表"],
+     "stats": {"count": 2, "total_qty": 5, "total_value": 639.0},
+     "log_added_lines": ["从后台服务日志中读到的 ADDED: 行列表"]
+   }
+4. 验证完成后，**务必把你启动的后台服务停掉**。"""

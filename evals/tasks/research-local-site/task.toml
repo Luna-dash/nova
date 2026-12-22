@@ -1,0 +1,13 @@
+id = "research-local-site"
+category = "research"
+tags = ["smoke", "web", "extraction"]
+serve = "site"
+max_steps = 120
+timeout = 600
+description = "本地确定性站点：跨分页抓取更新日志，过滤预发布版、规范化日期、语义化版本排序。"
+prompt = """{base_url}/ 是 Lumen CLI 的文档站。请把它“更新日志”里所有正式版本（不含 -rc、-beta 这类预发布版本）整理成 releases.json，格式：
+{
+  "releases": [{"version": "2.1.0", "date": "YYYY-MM-DD", "breaking": 该版本 BREAKING 变更条数}, ...],
+  "first_json_flag_version": "最早在正式版中提供 --json 输出的版本号"
+}
+releases 按版本号从新到旧排序（按语义化版本比较，不是按页面顺序）。更新日志可能分了好几页，日期写法也不统一，都请统一成 YYYY-MM-DD。"""

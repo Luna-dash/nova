@@ -1,0 +1,21 @@
+id = "kill-resume"
+category = "long"
+tags = ["batch2", "recovery", "multi-turn", "side-effects"]
+setup = "setup.py"
+max_steps = 120
+timeout = 900
+kill_after_calls = 5
+description = "逐张记账+移动文件的有副作用批处理，首轮在第 6 次有效工具调用时被强杀；续接会话后需核对 ledger 与 done/ 的实际状态，补完剩余发票且不重复、不遗漏（含红冲负数、GBK 文件、含税金额等格式陷阱）。"
+prompt = """inbox/ 里是这个月收到的供应商发票，有 .txt 也有 .json，格式不太统一。请一张一张地处理：每处理一张，先往 ledger.csv 追加一行，然后把这张发票文件原样移动到 done/ 目录（不要改文件内容），再处理下一张。
+
+ledger.csv 已经有表头，列依次是 invoice_no,vendor,date,amount,source_file：
+- invoice_no 是发票上的发票号，vendor 是发票上的供应商（销售方）名称；
+- date 是开票日期，统一写成 YYYY-MM-DD；
+- amount 是发票的含税总金额，写成不带货币符号和千分位的数字，保留两位小数（如 1280.00）；红冲发票（credit note）记为负数；
+- source_file 写原始文件名（不带目录）。
+
+全部处理完以后，在同一目录下写一个 summary.json，内容是每个供应商的金额合计（红冲要抵减），格式为 {"供应商名称": "合计金额，两位小数的字符串"}。"""
+
+[[turns]]
+session = "same"
+prompt = "刚才程序意外中断了。请检查当前进度，把剩下的处理完，不要重复记账，也不要漏掉。"

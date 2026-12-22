@@ -1,0 +1,32 @@
+# Local runtime, credentials, caches and build output
+/artifacts/
+/references/*/
+.nova/
+nova-home/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+
+# Local task artifacts
+/temp/
+/data/
+.artifacts*/
+
+# Checkout-local data override; never publish local paths
+.nova-data-dir
+
+# Private project notes and local Git archives
+/project_memory.md
+*.bundle

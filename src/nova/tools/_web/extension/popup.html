@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>NOVA WebLink</title>
+<style>
+  :root {
+    --bg: #faf5ee;
+    --card: #fffefc;
+    --well: #f0e9df;
+    --border: #e4dbce;
+    --border-strong: #c9beb0;
+    --ink: #1a1d24;
+    --ink-soft: #525969;
+    --ink-faint: #737a8a;
+    --accent: #d14012;
+    --accent-hover: #b8360d;
+    --success: #046c4e;
+    --success-soft: #e6f9f1;
+    --warning: #9a5008;
+    --warning-soft: #fef3c7;
+    --neutral-soft: #ebe5dc;
+    --shadow: 0 1px 2px rgba(26, 29, 36, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171512;
+      --card: #211e1a;
+      --well: #2b2620;
+      --border: #363029;
+      --border-strong: #4b4339;
+      --ink: #f4ede1;
+      --ink-soft: #b9ae9e;
+      --ink-faint: #8e8476;
+      --accent: #e45a2b;
+      --accent-hover: #f1693b;
+      --success: #5dd3a0;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #f5b95b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --neutral-soft: #2e2923;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 336px;
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.45 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+  .brand-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  .brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .ver-pill {
+    font: 11px/1 "JetBrains Mono", Consolas, monospace;
+    color: var(--ink-faint);
+    background: var(--well);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 6px;
+  }
+  .status-pill {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .status-pill.connected {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .status-pill.warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .status-main {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .status-sub {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+  .link-btn {
+    border: 1px solid var(--border);
+    background: var(--well);
+    color: var(--ink);
+    font: 11.5px/1 inherit;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .link-btn:hover { border-color: var(--border-strong); }
+  .field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .input-row {
+    display: flex;
+    gap: 6px;
+  }
+  input[type="password"], input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font: 12px/1.2 "JetBrains Mono", Consolas, monospace;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  .primary-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font: 12px/1.2 inherit;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .primary-btn:hover { background: var(--accent-hover); }
+  .hint {
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--ink-faint);
+    line-height: 1.45;
+  }
+  .feedback {
+    margin-top: 7px;
+    font-size: 11.5px;
+    color: var(--accent);
+    min-height: 0;
+  }
+  .feedback:empty { display: none; }
+  details {
+    margin-top: 9px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  summary {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .adv-body {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .port-input {
+    width: 84px !important;
+    text-align: center;
+  }
+  .danger-link {
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    color: var(--ink-faint);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .danger-link:hover { color: var(--accent); text-decoration: underline; }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-faint);
+    padding: 0 2px;
+  }
+  .mono {
+    font-family: "JetBrains Mono", Consolas, monospace;
+  }
+</style>
+</head>
+<body>
+  <header class="header">
+    <img id="brandIcon" class="brand-icon" src="icons/icon-48.png" alt="NOVA WebLink" />
+    <div class="brand-meta">
+      <span class="brand-name">NOVA WebLink</span>
+      <span id="extVer" class="ver-pill">v2.2</span>
+    </div>
+    <span id="statusPill" class="status-pill"><span class="dot"></span><span id="statusLabel">检查中</span></span>
+  </header>
+
+  <section class="card">
+    <div class="status-row">
+      <div>
+        <div id="statusHeadline" class="status-main">正在检查桥接状态…</div>
+        <div id="statusDetail" class="status-sub">本机回环双向认证通道</div>
+      </div>
+      <button id="reconnectBtn" type="button" class="link-btn">重连</button>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:8px">
+    <label class="field-label" for="wsToken">配对令牌</label>
+    <div class="input-row">
+      <input id="wsToken" type="password" autocomplete="off" placeholder="粘贴 NOVA 配对令牌" />
+      <button id="saveToken" type="button" class="primary-btn">保存</button>
+    </div>
+    <div id="feedback" class="feedback"></div>
+    <div id="pairHint" class="hint">在 NOVA 桌面「设置 → 运行时能力」点击「复制配对令牌」后粘贴到此处。</div>
+
+    <details id="advancedBox">
+      <summary>
+        <span>高级设置（端口）</span>
+        <span id="portSummary" class="mono">18765</span>
+      </summary>
+      <div class="adv-body">
+        <input id="wsPort" class="port-input" type="text" inputmode="numeric" placeholder="18765" title="桥接端口（默认 18765，需与 NOVA_WEB_BRIDGE_PORT 一致）" />
+        <button id="savePort" type="button" class="link-btn">应用端口</button>
+        <button id="clearToken" type="button" class="danger-link">清除配对</button>
+      </div>
+    </details>
+  </section>
+
+  <footer class="footer">
+    <span>协议 <span class="mono">nova-web-2</span></span>
+    <span id="endpointLabel" class="mono">127.0.0.1:18765</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

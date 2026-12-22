@@ -1,0 +1,7 @@
+{
+ "status": "completed",
+ "messages": [
+  {"role": "user", "content": "刚才程序意外中断了。请检查当前进度，把剩下的处理完，不要重复记账，也不要漏掉。"},
+  {"role": "assistant", "content": "已核对进度：ledger.csv 中已有的记录与 done/ 中的文件逐一比对后，补记了缺失的发票并把剩余文件移入 done/。现在 12 张发票各记一行、全部在 done/ 中，inbox/ 已清空；summary.json 已按供应商汇总（红冲已抵减）。"}
+ ]
+}

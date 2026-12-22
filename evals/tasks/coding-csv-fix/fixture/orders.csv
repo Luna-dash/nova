@@ -1,0 +1,6 @@
+order_id,customer,amount,status
+A1,Alice,0.10,paid
+A2,Alice,0.20,paid
+A1,Alice,0.10,paid
+A3,Bob,99.00,cancelled
+A4,Bob,2.345,paid

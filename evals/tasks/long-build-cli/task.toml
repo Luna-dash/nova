@@ -1,0 +1,7 @@
+id = "long-build-cli"
+category = "coding"
+tags = ["batch2", "long", "build", "cli", "spec"]
+max_steps = 160
+timeout = 1500
+description = "按 SPEC.md 从零实现个人记账 CLI ledger.py（add/list/delete/report/import/export，Decimal 金额与 ROUND_HALF_UP、多种日期格式、BOM CSV 导入与多重集合去重、LF 导出、退出码约定）；约 30 个黑盒场景全部通过才算通过。"
+prompt = """按 SPEC.md 实现 ledger.py，自己写测试验证。只用标准库，代码都放在 ledger.py 一个文件里；测试文件放在当前目录（比如 test_ledger.py），要能用 python -m pytest 跑通。不要联网、不要提交 git。做完告诉我实现情况和测试结果。"""

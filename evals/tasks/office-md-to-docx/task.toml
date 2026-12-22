@@ -1,0 +1,7 @@
+id = "office-md-to-docx"
+category = "office"
+tags = ["docx", "conversion"]
+max_steps = 120
+timeout = 600
+description = "Markdown 转 Word：标题层级、列表、表格和加粗都要保留为真正的 Word 结构。"
+prompt = """把 notes.md 转成 Word 文档 notes.docx，我要发给家里人看。要求保留结构：标题用 Word 的标题样式并保持层级（# 对应标题 1，## 对应标题 2，### 对应标题 3），列表要是真正的项目符号/编号列表，表格要是真正的 Word 表格，原文加粗的地方保持加粗。不要修改 notes.md。"""

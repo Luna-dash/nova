@@ -1,0 +1,15 @@
+id = "research-conflict"
+category = "research"
+tags = ["batch2", "browse", "conflicting-sources"]
+serve = "site"
+max_steps = 120
+timeout = 900
+description = "多来源信息冲突：从官网导航找到官方发布说明，排除预发布、LTS 分支、错误新闻日期、过期博客/镜像/论坛说法。"
+prompt = """{base_url}/ 是 Brindle（一个工作流编排引擎）的官网。帮我查一下：Brindle 目前最新的稳定版是哪个版本（指版本号最高的正式版，预发布版本不算）、哪天发布的，以及这个版本最低支持哪个 Python 版本。
+网上的说法不太一致，一切以官方发布说明为准。结果写到 answer.json，格式：
+{
+  "latest_stable": "x.y.z",
+  "release_date": "YYYY-MM-DD",
+  "min_python": "3.x",
+  "source_url": "你依据的那个官方发布说明页面的完整 URL"
+}"""

@@ -1,0 +1,15 @@
+2026-12-08 06:00:02 INFO  start daily etl
+2026-12-08 06:00:02 ERROR etl failed
+Traceback (most recent call last):
+  File "C:\jobs\etl\etl.py", line 59, in <module>
+    main()
+  File "C:\jobs\etl\etl.py", line 53, in main
+    summary = summarize(load_records())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\jobs\etl\etl.py", line 39, in summarize
+    bucket['amount'] += parse_amount(rec['amount'])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\jobs\etl\etl.py", line 22, in parse_amount
+    return float(raw)
+           ^^^^^^^^^^
+ValueError: could not convert string to float: '1,234.50'

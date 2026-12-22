@@ -1,0 +1,118 @@
+/* NOVA answer typography. Opt-in at the settled answer only: process prose,
+ * file readers and composer retain their own density. StaticDocument may split
+ * long answers, so spacing belongs to semantic elements, not a single wrapper.
+ * Use palette tokens and the user's reading preferences; no new card surface. */
+.nova-prose {
+ min-width: 0;
+ color: var(--color-ink);
+ font-family: var(--nova-prose-font, var(--font-sans));
+ font-size: var(--nova-chat-font-size, 13.5px);
+ font-weight: var(--nova-body-weight, 400);
+ line-height: var(--nova-line-height, 1.5);
+ overflow-wrap: anywhere;
+ --nova-prose-section-gap: calc(1em + var(--nova-paragraph-gap, 5px));
+}
+.nova-prose > * { margin-block: var(--nova-paragraph-gap, 5px); }
+.nova-prose :is(h1, h2, h3, h4, h5, h6) {
+ margin-block: var(--nova-prose-section-gap) .55em;
+ color: var(--color-ink);
+ font-weight: var(--nova-strong-weight, 650);
+ line-height: 1.4;
+ text-wrap: pretty;
+}
+.nova-prose h1 { font-size: 1.6em; letter-spacing: -.025em; }
+.nova-prose h2 { font-size: 1.3em; letter-spacing: -.015em; }
+.nova-prose h3 { font-size: 1.12em; }
+.nova-prose :is(h4, h5, h6) { font-size: 1em; }
+.nova-prose :is(h1, h2, h3, h4, h5, h6) + * { margin-top: 0; }
+.nova-prose p { text-wrap: pretty; }
+.nova-prose [data-streamdown='strong'] { font-weight: var(--nova-strong-weight, 650); }
+.nova-prose :is(ul, ol) { padding-inline-start: 1.5em; list-style-position: outside; }
+.nova-prose li { padding-inline-start: .25em; }
+.nova-prose [data-streamdown='list-item'] { padding-block: calc(var(--nova-paragraph-gap, 6px) / 3); }
+.nova-prose li::marker { color: var(--color-ink-faint); font-size: .9em; }
+.nova-prose li > p { display: block; margin-block: var(--nova-paragraph-gap, 6px); }
+.nova-prose li > :first-child { margin-top: 0; }
+.nova-prose li > :last-child { margin-bottom: 0; }
+.nova-prose li > :is(ul, ol) { margin-block: .35em 0; }
+.nova-prose .task-list-item { list-style: none; }
+.nova-prose input[type='checkbox'] { margin-inline: -1.25em .4em; accent-color: var(--color-selected-ink); }
+.nova-prose :is(a, [data-streamdown='link'], [data-artifact-link]) {
+ color: var(--color-selected-ink);
+ text-decoration-line: underline;
+ text-decoration-color: color-mix(in srgb, var(--color-selected-ink) 35%, transparent);
+ text-decoration-thickness: 1px;
+ text-underline-offset: .22em;
+ overflow-wrap: anywhere;
+}
+.nova-prose :is(a, [data-streamdown='link'], [data-artifact-link]):hover { text-decoration-color: currentColor; }
+.nova-prose :is(a, button):focus-visible { outline: 2px solid var(--color-selected-ink); outline-offset: 3px; border-radius: 3px; }
+.nova-prose blockquote {
+ margin-block: calc(.6em + var(--nova-paragraph-gap, 6px));
+ padding: .2em 0 .2em 1em;
+ border-inline-start: 2px solid var(--color-hairline-strong);
+ color: var(--color-ink-soft);
+ font-style: normal;
+}
+.nova-prose blockquote > :first-child { margin-top: 0; }
+.nova-prose blockquote > :last-child { margin-bottom: 0; }
+.nova-prose hr { margin-block: var(--nova-prose-section-gap); border-color: var(--color-hairline); }
+.nova-prose [data-streamdown='inline-code'] {
+ padding: .12em .35em;
+ border-radius: 4px;
+ background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+ color: var(--color-ink);
+ font-family: var(--font-mono);
+ font-size: .86em;
+ font-variant-ligatures: none;
+ font-feature-settings: var(--font-mono--font-feature-settings);
+}
+/* Retain Streamdown's copy/export/fullscreen controls and scroll container,
+ * but remove the nested boxes. Table alignment still comes from Markdown. */
+.nova-prose [data-streamdown='table-wrapper'] {
+ margin-block: calc(.6em + var(--nova-paragraph-gap, 6px));
+ padding: 0;
+ gap: 4px;
+ border: 0;
+ border-radius: 0;
+ background: transparent;
+}
+.nova-prose [data-streamdown='table-wrapper'] > div:last-child { border: 0; border-radius: 0; background: transparent; }
+.nova-prose table { width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.nova-prose :is(thead, tbody, tr) { border: 0; background: transparent; }
+.nova-prose :is(th, td) { padding: calc(.42em + var(--nova-paragraph-gap, 5px) * .35) .8em; border: 0; border-bottom: 1px solid var(--color-hairline); vertical-align: top; font-size: inherit; }
+.nova-prose th { background: color-mix(in srgb, var(--color-ink) 4%, transparent); color: var(--color-ink-soft); font-weight: 600; }
+.nova-prose td { color: var(--color-ink); }
+.nova-prose [data-streamdown='code-block'] {
+ margin-block: calc(.5em + var(--nova-paragraph-gap, 5px));
+ padding: 0;
+ gap: 0;
+ overflow: hidden;
+ border: 1px solid var(--nova-frame-border, var(--color-hairline));
+ border-radius: calc(var(--nova-bubble-radius, 13.5px) * 0.72);
+ background: color-mix(in srgb, var(--color-ink) 2%, var(--color-paper));
+ box-shadow: var(--nova-frame-shadow, var(--shadow-rim-top));
+}
+.nova-prose [data-streamdown='code-block-header'] { height: calc(26px + var(--nova-code-pad-y, 10.5px) * 0.75); padding-inline: var(--nova-code-pad-x, 13px); color: var(--color-ink-faint); font-size: 12px; }
+.nova-prose [data-streamdown='code-block-actions'] { border: 0; background: transparent; color: var(--color-ink-faint); }
+.nova-prose [data-streamdown='code-block-body'] {
+ padding: var(--nova-code-pad-y, 10.5px) var(--nova-code-pad-x, 13px);
+ border: 0;
+ border-top: 1px solid var(--nova-frame-border, var(--color-hairline));
+ border-radius: 0;
+ background: transparent;
+ font-family: var(--font-mono);
+ font-size: calc(var(--nova-chat-font-size, 13.5px) * 0.9);
+ line-height: 1.62;
+ font-variant-ligatures: none;
+ font-feature-settings: var(--font-mono--font-feature-settings);
+}
+.nova-prose [data-streamdown='code-block-body'] pre { margin: 0; background: transparent; }
+.nova-prose [data-streamdown='code-block-body'] code { font-family: inherit; }
+.nova-prose :is([data-streamdown='code-block'], [data-streamdown='table-wrapper']) button { color: var(--color-ink-faint); }
+.nova-prose :is([data-streamdown='code-block'], [data-streamdown='table-wrapper']) button:hover { color: var(--color-ink); }
+.nova-prose img { max-width: 100%; height: auto; border-radius: 6px; }
+@media (max-width: 600px) {
+ .nova-prose { font-size: min(var(--nova-chat-font-size, 13.5px), 13.5px); }
+ .nova-prose :is(th, td) { padding: .55em .7em; }
+}

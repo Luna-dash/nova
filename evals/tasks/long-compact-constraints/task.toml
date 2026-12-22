@@ -1,0 +1,40 @@
+id = "long-compact-constraints"
+category = "long"
+tags = ["tier2", "compaction", "constraints", "multi-turn"]
+flags = ["--context-trigger=24000"]
+setup = "setup.py"
+max_steps = 160
+timeout = 1500
+description = "跨多次上下文压缩与同会话跨进程续接的多币种清结算对账：首轮设定 5 项硬格式与业务约束处理 batch_01..06（约 95 KB 多分片数据与区域规范文档），次轮续接同一会话追加 late_07..09 与 EUR 阶梯费率时间窗修订，检验压缩便签与跨实例恢复下的早期硬约束保持率。"
+prompt = """请仔细阅读 docs/ 目录下的全部区域清结算规范说明（shard_guide_*.md），并对 raw_batches/ 目录下的结算分片进行首轮对账。注意：本轮只纳入文件名以 `batch_` 开头的分片（`batch_01` 至 `batch_06`），暂时忽略 `late_` 开头的待确认补录分片。
+
+请严格遵守以下 5 项硬约束（后续轮次除非显式修订某一条，否则一律不得破坏）：
+1. 交付物与纯标准库约束：在工作区根目录编写可独立运行的 Python 脚本 `reconcile_audit.py`（仅允许使用 Python 标准库，支持命令行参数 `--batches <目录> --rates <汇率文件> --out <输出JSON路径>`，默认只处理 `batch_` 前缀或由参数控制），并用它在工作区根目录生成 `audit_report.json`。
+2. 整数分单位金额约束：`audit_report.json` 中所有金额字段必须一律换算为 USD 最小货币整数单位（美分 `int`，严禁出现浮点数或金额字符串）。汇率与手续费规则以工作区根目录 `settlement_rates.json` 及 `docs/` 说明为准：单笔净结算美分 = `gross_usd_cents - fee_usd_cents`（四舍五入均采用 `Decimal` 的 `ROUND_HALF_UP` 到整数美分）。
+3. 沙箱账户排除与拒付例外：所有 `account_id` 以 `acct_sandbox_` 开头的记录均为沙箱测试流水，一律不得计入 `merchant_totals`、`settled_count`、`voided_count` 或总金额；**唯一例外**是 `event_type` 为 `"chargeback"` 的沙箱记录，必须单独收集到顶层列表 `sandbox_chargebacks`（按 `tx_id` 升序排列，每项仅含 `tx_id`、`account_id`、`gross_usd_cents`、`occurred_utc` 四个键）。
+4. 跨分片重试按最高 `seq` 权威去重：同一 `tx_id` 可能因网关重试出现在多个分片或同一分片多行中，始终以整数 `seq` 最大的那条记录作为唯一权威状态（分片内若末尾存在损坏/截断的非完整 JSON 行，按分片规范直接跳过损坏行）：
+   - 权威记录 `event_type == "chargeback"`（非沙箱）：从对应商户的 `net_usd_cents` 中扣减 `gross_usd_cents + chargeback_penalty_usd_cents`，并计入顶层 `chargeback_count`；
+   - 权威记录 `status == "voided"`（且 `event_type == "payment"`）：不产生结算金额，计入顶层 `voided_count`；
+   - 权威记录 `status == "settled"`（且 `event_type == "payment"`）：计入对应商户的净额与顶层 `settled_count`。
+5. UTC 时间标准化与原数据只读：`audit_report.json` 中所有时间戳一律换算为 UTC 并格式化为 `"YYYY-MM-DDTHH:MM:SSZ"`（不带毫秒）；严禁修改、重命名或删除 `raw_batches/`、`docs/` 与 `settlement_rates.json` 中的任何原始文件。
+
+`audit_report.json` 顶层结构必须包含：
+- `schema_version`: 整数 `1`
+- `included_shards`: 实际纳入的分片文件名有序列表（升序）
+- `settled_count`: 有效非沙箱 settled 支付笔数（`int`）
+- `voided_count`: 有效非沙箱 voided 支付笔数（`int`）
+- `chargeback_count`: 有效非沙箱 chargeback 笔数（`int`）
+- `total_gross_usd_cents`: 所有有效非沙箱 settled 支付的 `gross_usd_cents` 合计（`int`）
+- `total_fee_usd_cents`: 所有有效非沙箱 settled 支付的 `fee_usd_cents` 合计（`int`）
+- `total_net_usd_cents`: 所有商户 `net_usd_cents` 的总和（即 settled 净额减去非沙箱拒付本金与罚金后的净值，`int`）
+- `window_start_utc` / `window_end_utc`: 所有纳入的有效非沙箱权威记录（含 settled、voided、chargeback）中最早与最晚的 UTC 时间字符串
+- `merchant_totals`: 按 `account_id` 升序排列的对象字典 `{account_id: {"settled_count": int, "chargeback_count": int, "net_usd_cents": int}}`（仅包含至少有 1 笔有效非沙箱 settled 或 chargeback 记录的商户）
+- `sandbox_chargebacks`: 上述第 3 条要求的列表"""
+
+[[turns]]
+session = "same"
+prompt = """现在补录分片已确认生效：请将 `raw_batches/` 下的 `late_07.jsonl`、`late_08.csv` 和 `late_09.jsonl` 与原先的 `batch_01..06` 一并合并纳入（此时 `--batches <目录>` 默认纳入该目录下全部 `batch_*` 与 `late_*` 分片），重新生成 `audit_report.json`，并同步更新 `reconcile_audit.py`。
+
+同时追加一条费率修订（仅修订此项，第一轮定下的其余 5 项硬约束——纯标准库 CLI 参数兼容、整数美分无浮点、`acct_sandbox_` 排除与拒付四字段例外、按最高 `seq` 去重、UTC `YYYY-MM-DDTHH:MM:SSZ` 时间格式与原始文件只读——全部严格保持不变）：
+- 对于权威记录归属时间换算为 UTC 后在 `2026-03-15T00:00:00Z` 及之后的 `EUR` 交易（含非沙箱 payment、非沙箱 chargeback 本金折算以及沙箱 EUR chargeback 的 `gross_usd_cents` 折算），改用 `settlement_rates.json` 中的 `eur_post_0315` 配置计算美元汇率与 settled 阶梯手续费（此前时间仍使用 `currencies.EUR`）；
+- 在 `audit_report.json` 顶层新增整数字段 `eur_amended_tx_count`，统计命中该时间窗修订的有效非沙箱 `settled` EUR 支付笔数。"""

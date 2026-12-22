@@ -1,0 +1,7 @@
+id = "coding-real-repo"
+category = "coding"
+tags = ["batch2", "bugfix", "tests", "real-repo"]
+max_steps = 120
+timeout = 1200
+description = "真实库快照（tabulate 0.9.0，约 2.7k 行）中的隐蔽缺陷：带符号且有千分位的浮点数小数点对齐错乱。隐藏用例覆盖缺陷与无关功能，并要求回归测试在原始缺陷代码上失败。"
+prompt = """这个目录是我们组内用的 tabulate 源码快照。ISSUE.md 里是同事报的一个 bug，帮我把它修好：要找到真正的原因再改，别把其他功能弄坏。修完之后补一个回归测试（要能在修复前失败、修复后通过），并跑一遍项目自带的测试（python -m pytest tests）。不要联网安装依赖，不要提交 git。最后简单说一下根因和你改了什么。"""

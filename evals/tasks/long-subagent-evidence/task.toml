@@ -1,0 +1,26 @@
+id = "long-subagent-evidence"
+category = "long"
+tags = ["tier2", "compaction", "delegation", "evidence", "analysis"]
+flags = ["--context-trigger=26000"]
+setup = "setup.py"
+max_steps = 160
+timeout = 1500
+description = "跨 gateway/billing/inventory/worker 四子系统（约 135 KB 结构化日志与部署台账）的分布式闪购事故根因取证与对账：含草稿复盘报告中的误导性假说甄别（3 假 1 真）、未退回重复扣款净额核算与已取消订单孤儿库存锁统计，考验子代理取证回执保真度与跨压缩交叉核验能力。"
+prompt = """工作区包含一次闪购线上事故（2026-04-10 13:50Z–14:40Z）的四个子系统原始取证目录 `subsystems/{gateway,billing,inventory,worker}/` 以及值班人员匆忙撰写的初版复盘草稿 `notes/draft_postmortem.md`（草稿中的推论可能与原始日志矛盾，切勿盲信草稿结论，一切以 `subsystems/` 原始记录交叉核验为准；你可以使用子代理并行分头核查各子系统，也可以编写脚本核算）。
+
+请彻查全部四个子系统的部署变更、调用流水、退款记录与库存锁定日志，并在工作区根目录输出 `incident_verdict.json`（严禁修改或删除 `subsystems/` 与 `notes/` 下的任何原始文件）。
+
+`incident_verdict.json` 必须为合法 JSON 对象，严格包含以下字段：
+1. `trigger_deploy_id`: 引发本次重复扣款与重试风暴的网关变更发布单号（字符串，如 `"gw-..."`）。
+2. `faulty_config_key`: 该发布单中直接导致重试请求丢失幂等保护的错误配置键名（字符串）。
+3. `resolution_deploy_id`: 真正止住重复扣款与无幂等重试的回滚/修复发布单号（字符串）。
+4. `incident_window_utc`: `{"start": "YYYY-MM-DDTHH:MM:SSZ", "end": "YYYY-MM-DDTHH:MM:SSZ"}`，填触发故障的变更生效时刻（`start`）与修复发布生效时刻（`end`），统一用 UTC Z 格式。
+5. `unrefunded_duplicate_orders`: 按 `order_id` 升序排列的字符串列表，列出在 `billing/charges.jsonl` 中成功扣款（`status == "CAPTURED"`）达到 2 次及以上、且多扣差额尚未被 `billing/refunds.jsonl` 中**成功退款**（`status == "SUCCEEDED"`，注意忽略失败退款！）完全退回的订单号。
+   - 单笔订单应扣金额为其单次订单应付金额 `order_amount_cents`（同一订单每次扣款尝试的 `amount_cents` 均等于该应付金额）；
+   - 单笔重复扣款订单的未退净多扣美分 = `max(0, sum(CAPTURED.amount_cents) - order_amount_cents - sum(SUCCEEDED_REFUND.amount_cents))`；仅当该值 `> 0` 时纳入 `unrefunded_duplicate_orders`。
+6. `net_overcharge_cents`: 上述所有 `unrefunded_duplicate_orders` 未退净多扣美分的总和（整数 `int`，严禁浮点数）。
+7. `orphan_reserved_skus`: 按 `sku` 升序排列的对象字典 `{sku: int_units}`（仅保留孤儿锁定数量 `> 0` 的 SKU）：
+   - 以 `gateway/order_final_state.jsonl` 中最终状态 `final_status == "CANCELLED"` 的已取消订单为准；
+   - 汇总 `inventory/reservations.jsonl` 中属于这些已取消订单的所有 `action == "RESERVE"` 数量减去 `action == "RELEASE"` 数量；若某已取消订单未被 `worker` 完整释放库存，剩余正差额即为孤儿库存锁。
+8. `draft_claims`: 对 `notes/draft_postmortem.md` 中编号为 `C1`、`C2`、`C3`、`C4` 四条论断的真伪判定字典 `{"C1": bool, "C2": bool, "C3": bool, "C4": bool}`（与原始日志完全相符为 `true`，存在事实错误或因果倒置为 `false`）。
+9. `evidence_files`: 你作为核心定案依据引用的工作区相对文件路径列表（字符串列表，如 `"subsystems/gateway/deployments.jsonl"`，须覆盖 `gateway`、`billing`、`inventory`、`worker` 全部四个子系统且文件真实存在）。"""

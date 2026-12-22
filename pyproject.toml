@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nova-agent"
+version = "0.1.1"
+description = "A small, single-writer personal agent core"
+requires-python = ">=3.12"
+dependencies = ["jsonschema==4.26.0", "referencing>=0.35", "Pillow>=10", "tomlkit>=0.13,<1", "cryptography>=44,<47", "httpx>=0.27,<1", "tzdata>=2024.1; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+novalink = ["aiohttp>=3.12,<4", "novalink-protocol>=0.1.0,<0.2.0", "novalink-agent>=0.1.0,<0.2.0", "pywin32>=306; sys_platform == 'win32'"]
+oai = ["openai==2.44.0"]
+native = []  # Compatibility extra: httpx is now a core dependency.
+dev = ["pytest==9.1.1", "ruff==0.14.4"]
+web = ["beautifulsoup4>=4.12,<5", "requests>=2.31,<3", "bottle>=0.13,<0.14", "simple-websocket-server>=0.4.4,<0.5"]
+gui = [
+    "pywin32>=306; sys_platform == 'win32'",
+    "comtypes>=1.4,<2; sys_platform == 'win32'",
+    "mss>=9,<11",
+    "numpy>=1.26",
+    "opencv-python>=4.9",
+    "rapidocr>=3,<4",
+    "onnxruntime>=1.18",
+]
+docs = [
+    "pypdf>=5,<7",
+    "openpyxl>=3.1,<4",
+]
+
+[project.scripts]
+nova = "nova.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"nova" = ["persona_data/*.toml", "persona_data/*.txt", "persona_data/*.md", "novalink_web/*.js"]
+"nova.store" = ["schema.sql"]
+"nova.tools._web" = ["LICENSE-GA.txt", "extension/*", "extension/icons/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["references", "build", "desktop", "data"]
+
+[tool.ruff.lint]
+# Correctness + bugbear rules (ignoring intentional loop closures in test fixtures and zip strictness).
+select = ["E9", "F", "B"]
+ignore = ["B023", "B905"]

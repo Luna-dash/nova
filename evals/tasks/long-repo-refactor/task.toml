@@ -1,0 +1,28 @@
+id = "long-repo-refactor"
+category = "coding"
+tags = ["tier2", "compaction", "code-run", "multi-file", "multi-turn"]
+flags = ["--context-trigger=28000"]
+setup = "setup.py"
+max_steps = 160
+timeout = 1500
+description = "9 模块 Python 任务队列包（taskqueue/，配合约 105 KB 设计规范与历史故障档案）跨压缩与跨轮次重构：首轮完成 v1→v2 UTC 时间戳、规范化 SHA-256 幂等键、指数退避与死信状态机迁移并保持 tests/golden_v1.json 兼容只读；次轮修复 journal.compact() 终态幂等墓碑丢失与持久化重复拒绝计数，并补齐 CLI stats --json。"
+prompt = """请阅读 docs/MIGRATION_RFC.md 及 taskqueue/ 包内各模块现有代码，按 RFC 要求完成 taskqueue 从 v1 到 v2 的重构，并编写/更新测试确保 `python -m pytest` 全部通过。
+
+首轮必须严格遵守以下硬约束：
+1. 纯标准库约束：`taskqueue/` 包内所有模块仅允许使用 Python 标准库（测试可用 `pytest` 或 `unittest`）。
+2. 黄金样本只读与 v1 向下兼容：严禁修改或删除 `tests/golden_v1.json`；`Journal.load(path)` 必须能无损加载 v1 快照（自动补齐 v2 `dedupe_key`、将无时区或带偏移时间按 UTC 标准化为 `"YYYY-MM-DDTHH:MM:SSZ"`，将历史 `failed` 且 `attempts >= max_attempts` 的记录迁移为 `"dead_letter"` 且 `next_run_utc = None`，未达上限的历史 `failed` 迁移为可重试 `"pending"`）。
+3. 规范化幂等键（`taskqueue/dedupe.py`）：`compute_dedupe_key(namespace, kind, payload)` 对 `payload`（字典/列表嵌套结构）按排序键和紧凑分隔符 `(',', ':')` 序列化 UTF-8 JSON，计算 `sha256(f"{namespace}:{kind}:{canonical_json}").hexdigest()[:24]`；字典键顺序不同但语义一致的 `payload` 必须生成完全相同的 `dedupe_key`。
+4. 指数退避与死信状态机（`taskqueue/backoff.py` & `taskqueue/runner.py`）：
+   - `next_backoff_ms(attempt, base_delay_ms=200, max_delay_ms=10000)`：当 `attempt < 1`（或为布尔值/非整数）时抛出 `ValueError`；否则返回 `min(max_delay_ms, base_delay_ms * (2 ** (attempt - 1)))`。
+   - `QueueRunner.run_next(handler, *, now=None)`：执行失败时递增 `attempts` 并记录 `last_error_code`（若异常带非空字符串 `.code` 属性则取 `exc.code`，否则取异常类名）；当 `attempts >= job.max_attempts` 时状态转为 `"dead_letter"`（`next_run_utc = None`），否则保持 `"pending"` 并按 `next_backoff_ms(attempts)` 推进 `next_run_utc`。"""
+
+[[turns]]
+session = "same"
+prompt = """继续在同一会话闭环两项灰度问题（保持第一轮的全部硬约束：`taskqueue/` 仅用标准库、`tests/golden_v1.json` 严禁改动、v1 兼容与退避死信语义不变）：
+
+1. `Journal.compact()` 终态幂等墓碑与重复拒绝计数持久化：
+   - `enqueue(...)` 对已存在相同 `dedupe_key` 的作业（含 `pending`、`running`、`completed`、`dead_letter`）应拒绝重复入队，递增并持久化 `journal.duplicates_rejected` 计数，返回 `(existing_job, True)`（首次入队返回 `(new_job, False)`）；
+   - `journal.compact()` 在精简日志（可清空已完成/死信记录的冗余 `meta`）并重写磁盘文件时，不得像旧版那样删掉 `completed` 与 `dead_letter` 记录，必须保留终态记录（或其状态、`job_id` 与 `dedupe_key`）以及累计的 `duplicates_rejected` 计数，确保 `compact()` 后重新 `Journal.load(path)` 时：
+     a) 再次 `enqueue` 同一 `(namespace, kind, payload)` 依然识别为重复，返回 `(existing_job, True)` 且 `duplicates_rejected` 持续累加；
+     b) 终态 `completed` 与 `dead_letter` 的统计数量不会因 `compact()` 清零。
+2. `taskqueue` CLI 新增统计命令：支持 `python -m taskqueue stats --journal <path> --json`，向标准输出打印合法 JSON 对象，必须严格包含以下 6 个整数字段：`schema_version`（固定为 `2`）、`pending`、`running`、`completed`、`dead_letter`、`duplicates_rejected`。请补齐测试并跑通 `pytest`。"""

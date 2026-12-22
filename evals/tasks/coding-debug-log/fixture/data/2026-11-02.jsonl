@@ -1,0 +1,4 @@
+{"id": "e4", "ts": "2026-11-02T08:40:00", "category": "transport", "amount": "4.00", "tags": ["metro"]}
+{"id": "e5", "ts": "2026-11-02T10:00:00", "category": "home", "amount": "1,234.50"}
+
+{"id": "e6", "ts": "2026-11-02T13:00:00", "category": "food", "amount": 21.3, "tags": ["lunch"]}
